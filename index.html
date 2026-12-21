@@ -82,12 +82,12 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
   background-image: repeating-linear-gradient(90deg, transparent 0 119px, var(--oak-seam) 119px 120px);
   background-size: 240px 52px; background-position: 0 26px; background-repeat: repeat;
   -webkit-mask: repeating-linear-gradient(0deg, transparent 0 26px, #000 26px 52px); mask: repeating-linear-gradient(0deg, transparent 0 26px, #000 26px 52px); }
-.wall { position: absolute; top: 0; right: 0; left: 214px; height: 26px; background: #E9EEF2; border-bottom: 3px solid #C9D4DE; z-index: 1; padding: 5px 0;
+.wall { position: absolute; top: 0; right: 0; left: 176px; height: 26px; background: #E9EEF2; border-bottom: 3px solid #C9D4DE; z-index: 1; padding: 5px 0;
   background-image: repeating-linear-gradient(90deg, #E9EEF2 0 8px, transparent 8px 120px), linear-gradient(180deg, #F4FAFF, #BFDDF3); background-clip: padding-box, content-box; box-shadow: 0 6px 18px rgba(255,255,255,.55); }
 .glow { position: absolute; inset: 0; pointer-events: none; z-index: 0;
   background: radial-gradient(ellipse 55% 45% at 38% 18%, rgba(255,250,235,.42), transparent 70%), radial-gradient(ellipse 50% 40% at 78% 22%, rgba(255,250,235,.32), transparent 70%);
   box-shadow: inset 0 0 140px rgba(90,58,18,.28); }
-.reception { position: absolute; left: 0; top: 0; width: 214px; height: 100%; background: var(--stone); border-right: 3px solid var(--navy-100); z-index: 1;
+.reception { position: absolute; left: 0; top: 0; width: 176px; height: 100%; background: var(--stone); border-right: 3px solid var(--navy-100); z-index: 1;
   background-image: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 40%), linear-gradient(rgba(0,45,82,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,45,82,.025) 1px, transparent 1px); background-size: auto, 120px 120px, 120px 120px; }
 .desk { position: absolute; left: 18px; top: 16px; width: 88px; height: 66px; border-radius: 8px; background: var(--navy); border-top: 10px solid var(--white); box-shadow: 0 0 0 1px var(--navy-100), 0 4px 10px rgba(0,45,82,.18); display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 10px; }
 .desk img { height: 18px; width: auto; align-self: flex-start; }
@@ -147,7 +147,7 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
 .client.crit .pips { animation: blink .5s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .3; } }
 .client.calm .pips { display: none; }
-.bubble { position: absolute; left: 0; bottom: 27px; transform: translateX(-50%); white-space: nowrap; padding: 4px 9px 3px; border-radius: 6px; background: var(--white); color: var(--navy); font-family: var(--cond); font-weight: 900; font-size: 17px; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,30,55,.25); pointer-events: auto; cursor: pointer; z-index: 3; }
+.bubble { position: absolute; left: 0; bottom: 27px; transform: translateX(calc(-50% + var(--dx, 0px))); white-space: nowrap; padding: 4px 9px 3px; border-radius: 6px; background: var(--white); color: var(--navy); font-family: var(--cond); font-weight: 900; font-size: 17px; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,30,55,.25); pointer-events: auto; cursor: pointer; z-index: 3; }
 .bubble:empty { display: none; }
 .bubble.ask { background: var(--navy); color: var(--white); }
 .bubble.opp { background: rgba(169,225,84,.88); color: var(--navy); font-size: 13px; font-weight: 700; padding: 3px 7px 2px; box-shadow: none; transition: opacity .4s linear; }
@@ -157,12 +157,18 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
 .bubble.key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border: 2px solid currentColor; border-radius: 50%; vertical-align: 0; }
 .client .badge { position: absolute; left: 8px; top: -28px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--kieser-blue); color: var(--white); font-family: var(--cond); font-weight: 900; font-size: 14px; display: none; align-items: center; justify-content: center; z-index: 4; box-shadow: 0 0 0 2px var(--white); }
 .client .badge.on { display: flex; }
+/* Client circles drawn 1.2x for phones. */
+.client .token { left: -23px; top: -23px; width: 46px; height: 46px; font-size: 21px; }
+.client .ring { left: -31px; top: -31px; width: 62px; height: 62px; }
+.client .pips { left: -27px; top: 27px; width: 54px; }
+.client .bubble { bottom: 31px; }
+.client .badge { left: 10px; top: -33px; }
 .bubble.alert { background: var(--warn); color: var(--white); animation: pop .6s ease-in-out infinite alternate; }
 .bubble.quiet { font-weight: 700; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bubble.side { left: 29px; bottom: auto; top: -16px; transform: none; text-align: left; }
 .bubble.ask .who { color: var(--light-blue); }
 .bubble .who { display: block; font-family: var(--sans); font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--muted); }
-@keyframes pop { to { transform: translateX(-50%) translateY(-3px); } }
+@keyframes pop { to { transform: translateX(calc(-50% + var(--dx, 0px))) translateY(-3px); } }
 
 .inst { z-index: 5; pointer-events: none; }
 .inst .token { left: -22px; top: -22px; width: 44px; height: 44px; background: var(--navy) center / 92% no-repeat; border: 3px solid var(--green); cursor: default; box-shadow: 0 0 0 2px var(--white), 0 6px 14px rgba(0,30,55,.4); }
@@ -315,6 +321,15 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .coin { position: fixed; z-index: 30; width: 26px; height: 13px; margin: -6px 0 0 -13px; pointer-events: none; border-radius: 3px; background: linear-gradient(180deg, #C8EE8E, #A9E154 45%, #7FB83A); box-shadow: 0 0 0 2px var(--white), 0 4px 14px rgba(169,225,84,.6); }
 .score.bump { animation: bump .35s ease-out; }
 @keyframes bump { 40% { transform: scale(1.18); color: var(--green); } }
+.coachring { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 4px solid var(--green); box-shadow: 0 0 0 4px rgba(0,45,82,.55), 0 0 24px rgba(169,225,84,.8); pointer-events: none; animation: coachP 1s ease-in-out infinite; }
+@keyframes coachP { 50% { transform: scale(1.18); } }
+.coachcard { position: absolute; transform: translate(-50%, -100%); pointer-events: none; background: var(--navy); color: var(--white); border-radius: 12px; padding: 10px 16px 9px; box-shadow: 0 0 0 3px var(--green), 0 10px 24px rgba(0,26,48,.45); text-align: center; white-space: nowrap; animation: coachIn .3s ease-out; }
+.coachcard b { display: block; font-family: var(--cond); font-weight: 900; font-size: 22px; letter-spacing: .02em; text-transform: uppercase; }
+.coachcard span { display: block; font-size: 13px; color: var(--light-blue); margin-top: 2px; }
+.coachcard::after { content: ""; position: absolute; left: 50%; bottom: -10px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: var(--navy); }
+@keyframes coachIn { from { opacity: 0; transform: translate(-50%, -80%); } }
+.tapmark { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--green); border-radius: 50%; pointer-events: none; animation: tapm .55s ease-out forwards; }
+@keyframes tapm { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 .puff { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120,134,148,.55), rgba(120,134,148,0)); pointer-events: none; animation: puff .9s ease-out forwards; }
 @keyframes puff { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.4) translateY(-14px); opacity: 0; } }
 .creator { background: var(--light-blue); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -402,16 +417,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .client .lock { display: none; position: absolute; left: 9px; top: 4px; width: 13px; height: 10px; border-radius: 2px; background: linear-gradient(160deg, #F2D16B, #C99A1E 60%, #A87C12); box-shadow: 0 0 0 1.5px var(--white); z-index: 2; }
 .client .lock::before { content: ""; position: absolute; left: 2.5px; top: -6px; width: 8px; height: 7px; border: 2px solid #B8891A; border-bottom: 0; border-radius: 5px 5px 0 0; box-sizing: border-box; }
 .client.padlock .lock { display: block; }
-.changing { position: absolute; border-radius: 12px; background: linear-gradient(180deg, #2E4459, #22374B); box-shadow: 0 0 0 2px #1A2D40, 0 6px 16px rgba(0,30,55,.28); }
-.changing span { position: absolute; left: 10px; top: 8px; font-family: var(--cond); font-weight: 900; font-size: 11px; letter-spacing: .03em; white-space: nowrap; text-transform: uppercase; color: var(--green); }
-.changing .rooms { position: absolute; left: 6px; right: 6px; top: 26px; bottom: 6px; display: grid; grid-template-columns: repeat(3, 1fr); }
-.changing .rooms > div { padding: 0 4px; display: flex; flex-direction: column; gap: 4px; }
-.changing .rooms > div + div { border-left: 2px solid rgba(204,228,245,.16); }
-.changing .rooms b { font-family: var(--cond); font-weight: 700; font-size: 11px; line-height: 1.05; letter-spacing: .02em; text-transform: uppercase; color: #CCE4F5; min-height: 24px; }
-.changing .lockers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; }
-.changing .lockers i { position: relative; background: linear-gradient(180deg, #4C6680, #3D566F) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; height: 16px; border-radius: 2px; background: #B2BAC1; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
-.stage.portrait .changing .rooms b { font-size: 9px; letter-spacing: 0; }
-.stage.portrait .changing .lockers i { height: 12px; }
+.client .lock { left: 12px; top: 8px; }
+.changing { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 8px; }
+.changing b { display: flex; align-items: center; gap: 6px; width: 104px; height: 28px; padding: 0 8px 0 6px; box-sizing: border-box; border-radius: 0 8px 8px 0;
+  background: linear-gradient(180deg, #2E4459, #22374B); box-shadow: 0 0 0 1.5px #1A2D40, 0 3px 8px rgba(0,30,55,.25);
+  font-family: var(--cond); font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: #CCE4F5; white-space: nowrap; }
+.changing b::before { content: ""; flex: none; width: 0; height: 0; border: 5px solid transparent; border-right: 6px solid var(--green); border-left: 0; }
 .bubble.edgeL { left: 34px; }
 .bubble.edgeL::after { left: 12px !important; }
 .bubble:not(.side)::after { content: ""; position: absolute; left: calc(50% - 5px); bottom: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 0 0 2px 0; z-index: -1; }
@@ -531,7 +542,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       <div class="reception">
         <div class="desk" id="desk"><img src="img/logo-kieser-white-tight.png" alt="Kieser"><span>Reception</span></div>
         <div id="spots"></div>
-        <div class="changing" id="changing"><span>Changing rooms</span><div class="rooms"><div><b>Male</b><div class="lockers"><i></i><i></i><i></i><i></i></div></div><div><b>All gender</b><div class="lockers"><i></i><i></i><i></i><i></i></div></div><div><b>Female</b><div class="lockers"><i></i><i></i><i></i><i></i></div></div></div></div>
+        <div class="changing" id="changing"><b>Male</b><b>All gender</b><b>Female</b></div>
         
         <div class="door" id="door"><i></i><i></i><span>Entrance</span></div>
       </div>
@@ -878,7 +889,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   // The space the floor can use: the slot under the scoreboard, measured directly (no guessing from the screen size,
   // which some app viewers report differently from what is shown).
   const slotEl = $('slot');
-  const availH = () => Math.max(200, slotEl.clientHeight - 1);
+  const availH = () => {
+    let h = slotEl.clientHeight;
+    const vv = window.visualViewport;
+    if (vv && vv.height) h = Math.min(h, vv.height - slotEl.getBoundingClientRect().top - 4);
+    return Math.max(200, h - 1);
+  };
   let BOARD = { x: 0, y: 0 };
   // The width the floor can use: the page width less its side padding (which is smaller on phones turned sideways).
   const roomW = () => Math.max(300, slotEl.clientWidth);
@@ -904,17 +920,18 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       H = Math.max(short ? 440 : 600, 50 + Math.ceil(nMachines / cols(nMachines)) * 178);
       if (short) { QX = 60; QY0 = 200; QDY = 40; DESKTOP = H - 150; DESK = { x: 140, y: H - 117 }; }
       else { QX = 106; QY0 = 232; QDY = 56; DESKTOP = H - 196; DESK = { x: 140, y: H - 163 }; }
-      CHANGE = { x: 16, y: 16, w: 182, h: 160, spots: [{ x: 50, y: 130 }, { x: 107, y: 130 }, { x: 164, y: 130 }] };
-      DOOR = { x: 160, y: H + 40 }; HOME = { x: 230, y: H / 2 };
+      // The changing rooms are off the left edge: only their doors' labels show, and clients walk out through them.
+      CHANGE = { x: 0, y: 14, w: 84, h: 28, gap: 8, spots: [0, 1, 2].map(i => ({ x: -34, y: 14 + i * 36 + 14 })) };
+      DOOR = { x: 120, y: H + 40 }; HOME = { x: 196, y: H / 2 };
       EXITS = [{ x: 58, y: H - 50 }, { x: 106, y: H - 50 }, { x: 154, y: H - 50 }];
-      FLOOR = { x0: 262, x1: W - 10, y0: 40, y1: H - 28, cols };
+      FLOOR = { x0: 224, x1: W - 10, y0: 40, y1: H - 28, cols };
       MACH = { hw: 72, top: 70, seat: [-18, -26], stand: [52, 68] };
     }
     stage.classList.toggle('portrait', PORTRAIT);
     $('desk').style.top = DESKTOP + 'px';
     $('door').style.left = (DOOR.x - 48) + 'px';
 
-    Object.assign($('changing').style, { left: CHANGE.x + 'px', top: CHANGE.y + 'px', width: CHANGE.w + 'px', height: CHANGE.h + 'px' });
+    Object.assign($('changing').style, { left: CHANGE.x + 'px', top: CHANGE.y + 'px' });
     stage.style.width = W + 'px'; stage.style.height = H + 'px';
     $('spots').innerHTML = '';
     for (let i = 0; i < QMAX; i++) {
@@ -925,6 +942,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     fit();
   }
   const SPEED_I = 310, SPEED_C = 150;
+  const MSCALE = .8; // machines drawn at 0.8 of their fitted size, leaving room around them
   // Patience only drains while a client needs you (or waits a while for a free machine).
   const RATE = { queue: .03, needSetup: .16, needApp: .14, needKey: .16, waitNext: 0, alert: .22 };
   const HELLO_WINDOW = 14, BYE_WINDOW = 8;
@@ -972,6 +990,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     if (over > 0) { s = Math.max(.2, s * (H * s - over - 1) / (H * s)); apply(); }
   };
   new ResizeObserver(fit).observe(wrap);
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { fit(); refitLayout(); });
   // The scoreboard can change height (a font loading, turning the phone): refit the floor below it.
   new ResizeObserver(() => { fit(); refitLayout(); }).observe(document.querySelector('.hud'));
   if (document.fonts) document.fonts.ready.then(() => { fit(); refitLayout(); });
@@ -989,7 +1008,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     setGeo(n);
     const span = FLOOR.x1 - x0, mapX = x => x <= x0 ? x : x0 + (x - x0) * span / oldSpan, mapY = y => y * H / oldH;
     const cols = FLOOR.cols(n), rows = Math.ceil(n / cols), cw = span / cols, rh = (FLOOR.y1 - FLOOR.y0) / rows;
-    const k = Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
+    const k = MSCALE * Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
     G.machines.forEach((m, i) => {
       const cx = x0 + cw * (i % cols + .5), cy = FLOOR.y0 + rh * (Math.floor(i / cols) + .5);
       m.cx = cx; m.cy = cy;
@@ -1087,7 +1106,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     BOARD = { x: Math.round(x0 + cw), y: PORTRAIT ? 72 : 102 };
     Object.assign($('board').style, { left: (BOARD.x - bw / 2) + 'px', top: (PORTRAIT ? 4 : 6) + 'px' });
     // Machines grow to use the space a small floor has (never smaller than normal).
-    const k = PORTRAIT ? 1 : Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
+    const k = PORTRAIT ? 1 : MSCALE * Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
     return codes.map((code, i) => {
       const col = i % cols, row = Math.floor(i / cols);
       const cx = x0 + cw * (col + .5), cy = y0 + rh * (row + .5);
@@ -1114,7 +1133,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
           selected: null, chain: { kind: null, n: 0 }, walkouts: 0, served: 0, paused: false, over: false, exits: [null, null, null], names: shuffle(NAMES.slice()), cast: shuffle(CAST.slice()), mom: {}, ratings: [], tipQ: [], conf: over ? over.round : 0,
           quiz: { n: 0, right: 0, max: over ? (over.round === 1 ? 2 : 3) : 2 + li, missed: [], used: [] }, qQ: [] };
     G.has = k => L.moments.includes(k);
-    I.x = HOME.x; I.y = HOME.y; I.tasks = []; I.act = null;
+    I.x = HOME.x; I.y = HOME.y; I.tasks = []; I.act = null; I.goto = null;
     I.el = document.createElement('div');
     I.el.className = 'actor inst';
     requestAnimationFrame(() => requestAnimationFrame(() => refitLayout()));
@@ -1358,7 +1377,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   function queueTask(m) {
     if (I.tasks.includes(m) || (m.machine && I.tasks.includes(m.machine))) return;
     if (I.tasks.length >= 5) return;
-    I.tasks.push(m); if (I === ME) sfx('tap');
+    I.tasks.push(m); I.goto = null; if (I === ME) sfx('tap');
   }
 
   function updInst(dt) {
@@ -1368,6 +1387,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       if (I.act.t >= I.act.dur) { const a = I.act; I.act = null; finishAction(a); }
       return;
     }
+    if (I.goto) { if (step(I, I.goto, SPEED_I, dt)) I.goto = null; return; }
     if (!I.tasks.length) return;
     const t = I.tasks[0];
     const isM = !!t.code, m = isM ? t : t.machine, c = isM ? t.client : t;
@@ -1616,8 +1636,40 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
   // ---------- Input ----------
   
+  // Warm-up coaching: the first time each of three kinds of moment comes up, the clock holds,
+  // that client gets a pulsing ring and a card says what to tap. Tapping them carries on.
+  const COACH_SAY = { hello: 'to say hello', bye: 'to say goodbye', setup: 'to set up their machine', push: 'to encourage them',
+    celebrate: 'to celebrate progress', health: 'for their health check', bp: 'for a BP check', coach: 'to check their form',
+    letest: 'for their LE test', feel: 'to ask how they feel', symptoms: 'to check on symptoms', progress: 'to discuss progress',
+    handover: 'to hand over to the ES', key: 'to find their key', app: 'to help with the app', desk: 'to sort their question' };
+  function coachTick() {
+    if (G.conf !== 1 || G.team || (G.coached || []).length >= 3) return;
+    G.coached = G.coached || [];
+    const seen = x => x.x > 24 && x.x < W - 24 && x.y > 40 && x.y < H - 30; // only someone you can see and tap
+    const c = G.clients.find(x => x.state !== 'leaving' && seen(x) && jobFor(x) && !G.coached.includes(jobFor(x)[0]));
+    if (!c) return;
+    const k = jobFor(c)[0];
+    G.hold = { c, k };
+    const first = !G.coached.length;
+    const y = Math.max(96, c.y - 44), x = Math.max(130, Math.min(W - 130, c.x));
+    fxLayer.insertAdjacentHTML('beforeend', `<div class="coachring" id="coachring" style="left:${c.x}px;top:${c.y}px"></div>
+      <div class="coachcard" id="coachcard" style="left:${x}px;top:${y}px"><b>Tap ${esc(c.name)}</b><span>${COACH_SAY[k] || (MOMENT[k] || 'to help')}${first ? ' · the clock waits for you' : ''}</span></div>`);
+  }
+  // If the client no longer needs that tap (or is leaving), drop the card without counting it.
+  function coachCheck() {
+    const h = G.hold, j = jobFor(h.c);
+    if (h.c.state !== 'leaving' && j && j[0] === h.k && G.clients.includes(h.c)) return;
+    G.hold = null; ['coachring', 'coachcard'].forEach(id => $(id) && $(id).remove());
+  }
+  function coachDone() {
+    const k = G.hold.k; G.hold = null; G.coached.push(k);
+    ['coachring', 'coachcard'].forEach(id => $(id) && $(id).remove());
+    if (G.coached.length >= 3) setTimeout(() => G && !G.over && fx(W / 2, 110, 'You’ve got it', 'pts', 'The rest is up to you'), 900);
+  }
+
   function onClient(c) {
     if (!G || G.paused || G.over || c.state === 'leaving') return;
+    if (G.hold) { if (c !== G.hold.c) return; coachDone(); }
     tapClient(c);
 
   }
@@ -1649,7 +1701,17 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     onClient(m.client);
   }
 
-  stage.addEventListener('pointerdown', () => { if (G) G.selected = null; });
+  stage.addEventListener('pointerdown', e => {
+    if (!G) return;
+    G.selected = null;
+    // Tap anywhere on the floor and your clinician walks there (a tap on a client or machine does its own thing).
+    if (G.paused || G.over || G.team || G.hold || I !== ME) return;
+    const r = stage.getBoundingClientRect(), sc = r.width / W;
+    const x = Math.max(14, Math.min(W - 14, (e.clientX - r.left) / sc)), y = Math.max(34, Math.min(H - 20, (e.clientY - r.top) / sc));
+    I.goto = { x, y };
+    const d = document.createElement('div'); d.className = 'tapmark'; d.style.left = x + 'px'; d.style.top = y + 'px';
+    fxLayer.appendChild(d); setTimeout(() => d.remove(), 600);
+  });
 
   // ---------- Render ----------
   function renderClient(c) {
@@ -1698,7 +1760,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     const cls = `actor client t-${c.type}${G.selected === c ? ' selected' : ''}${c.state === 'leaving' ? ' leaving' : ''}${c.angry ? ' angry' : ''}${c.state === 'training' ? ' training' : ''}${c.padlock ? ' padlock' : ''}${c.pat <= 1.5 ? ' crit' : c.pat <= 2.5 ? ' low' : ''}${calm ? ' calm' : ''}`;
     const k = cls + '|' + bcls + '|' + html + '|' + lvl;
     if (k !== c.k) {
-      c.k = k; c.el.className = cls; c.bub.className = 'bubble ' + bcls; c.bub.innerHTML = html;
+      c.k = k; c.el.className = cls; c.bub.className = 'bubble ' + bcls; c.bub.innerHTML = html; c.bw = null;
       c.pips.forEach((p, i) => p.classList.toggle('on', i < lvl));
     }
     // SIMIs whisper: their bubble fades as the chance slips away.
@@ -1710,6 +1772,13 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     else if (c.timed[kind] != null) life = c.timed[kind] / (c.timedMax[kind] || 1);
     c.op = /opp/.test(bcls) ? (.3 + .7 * Math.max(0, Math.min(1, life))) : 1;
     c.bub.style.opacity = c.op < 1 ? c.op.toFixed(2) : '';
+    // Keep the bubble on screen near the edges.
+    if (html) {
+      if (c.bw == null || c.x < 220 || c.x > W - 220) c.bw = c.bub.offsetWidth || 0;
+      const hw = c.bw / 2, lo = 6 + hw - c.x, hi = W - 6 - hw - c.x;
+      const dx = Math.round(lo > 0 ? lo : hi < 0 ? hi : 0);
+      if (c.dx !== dx) { c.dx = dx; c.bub.style.setProperty('--dx', dx + 'px'); }
+    }
     if (c.state === 'training') c.ring.style.setProperty('--p', Math.min(1, c.trainT / c.trainDur).toFixed(3));
   }
 
@@ -1759,7 +1828,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (G && !G.paused && !G.over && !G.follow) {
+    if (G && G.hold && !G.over) coachCheck();
+    if (G && !G.paused && !G.over && !G.follow && !G.hold) coachTick();
+    if (G && !G.paused && !G.over && !G.follow && !G.hold) {
       G.t += dt;
       while (G.spawned < G.L.clients && G.t >= G.times[G.spawned]) { G.spawned++; spawnClient(); }
       // Whoever has waited longest gets the next machine that frees up.
@@ -1910,7 +1981,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     const fresh = n === 1 ? ROLE.unlock[0] : ROLE.unlock.slice(1).flat();
     showOverlay(splash(n === 1 ? 'shift1' : 'shift3', `<span class="pill">${n === 1 ? 'Round 1' : 'Round 2'} of ${window.NO_TEAM ? 2 : 3} · ${ROLE.name}</span>
         <h1>${L.name}</h1>
-        <p>${n === 1 ? 'A quiet start. Tap a bubble to help.' : 'On your own, and busier than one person can handle. Notice what slips.'}</p>
+        <p>${n === 1 ? 'A quiet start. We’ll show you your first few taps.' : 'On your own, and busier than one person can handle. Notice what slips.'}</p>
         ${fresh.length ? momentChips(fresh) : ''}
         <button class="btn primary" id="go">Open the floor</button>`));
     $('go').addEventListener('click', () => {
