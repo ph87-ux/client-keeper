@@ -1,0 +1,2459 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><script>window.PUBLIC_SOLO = true;</script>
+<title>Kieser Client Keeper</title>
+<style>
+/* Layout: a top-down Kieser clinic floor (oak boards, window wall, photographed machines) scaled as one stage under a slim scoreboard.
+   Deliberately one light look, matching Kieser's light-filled clinics and the L&D brand. */
+:root {
+  --navy: #002D52;
+  --navy-600: #0A3D66;
+  --navy-500: #2A5A7E;
+  --navy-100: #C9D8E4;
+  --navy-050: #E8EFF5;
+  --green: #A9E154;
+  --light-blue: #CCE4F5;
+  --kieser-blue: #0075BE;
+  --white: #FFFFFF;
+  --app: #F6F8FA;
+  --muted: #46586A;
+  --warn: #C4620F;
+  --bad: #C8372D;
+  --oak: #E4CDA4;
+  --oak-seam: rgba(120, 78, 28, .16);
+  --oak-grain: rgba(120, 78, 28, .06);
+  --stone: #EEF1F4;
+  --studio: #D3D1D8;
+  --c-regular: #2A5A7E;
+  --c-lunch: #B23A6E;
+  --c-first: #6F55A8;
+  --c-rehab: #227A5C;
+  --display: "Frutiger Ultra Black", "Frutiger", Arial, sans-serif;
+  --sans: "Frutiger", Arial, Helvetica, sans-serif;
+  --cond: "Frutiger Condensed", "Arial Narrow", Arial, sans-serif;
+  --page: #001A30;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: radial-gradient(ellipse at 50% -10%, #0A3D66 0%, var(--page) 60%) fixed, var(--page); color: var(--navy); min-height: 100%; font-family: var(--sans); font-weight: 300; font-size: 15px; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box-shadow: 0 0 0 4px var(--navy); }
+
+.app { max-width: 1480px; margin: 0 auto; padding-inline: 16px; padding-block: 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Scoreboard */
+.hud { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; padding: 10px 14px 10px 18px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(10px); }
+.brandrow { display: flex; align-items: center; gap: 12px; }
+.brandrow img { height: 22px; width: auto; display: block; }
+.brand { font-family: var(--display); font-weight: 950; font-size: 24px; text-transform: uppercase; line-height: 1; letter-spacing: .01em; color: var(--white); }
+.shift { min-height: 1.15em; font-family: var(--cond); font-weight: 700; font-size: 14px; color: var(--green); letter-spacing: .04em; text-transform: uppercase; margin-top: 4px; }
+.scorebox { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.scoreline { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--cond); text-transform: uppercase; letter-spacing: .03em; }
+.score { color: var(--white); font-family: var(--cond); font-weight: 900; font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1; }
+.targets { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.scoreline { min-width: 0; }
+.chain { white-space: nowrap; font-weight: 900; font-size: 14px; background: var(--green); color: var(--navy); padding: 2px 10px; border-radius: 40px; }
+.chain:empty { display: none; }
+.bar { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); }
+.bar > .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 4px; background: var(--navy); transition: width .25s; }
+.bar > .mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--white); opacity: .7; }
+.hud-right { display: flex; align-items: center; gap: 14px; }
+.stat { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--cond); text-transform: uppercase; }
+.stat b { color: var(--white); font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat span { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--light-blue); opacity: .8; }
+.stat.bad b { color: var(--bad); }
+.iconbtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); cursor: pointer; display: grid; place-items: center; }
+.iconbtn svg { width: 18px; height: 18px; fill: var(--white); }
+
+/* Stage: oak boards run the length of the floor */
+.stage-wrap { position: relative; width: 100%; margin-inline: auto; overflow: hidden; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); background: var(--oak); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.stage { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0; overflow: hidden;
+  background-color: var(--oak);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 62% 0%, rgba(255,255,255,.38), transparent 70%),
+    linear-gradient(var(--oak-seam) 1px, transparent 1px),
+    repeating-linear-gradient(90deg, transparent 0 239px, var(--oak-seam) 239px 240px),
+    repeating-linear-gradient(0deg, var(--oak-grain) 0 3px, transparent 3px 9px);
+  background-size: 100% 100%, 100% 26px, 240px 52px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0, 0 0; }
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, transparent 0 119px, var(--oak-seam) 119px 120px);
+  background-size: 240px 52px; background-position: 0 26px; background-repeat: repeat;
+  -webkit-mask: repeating-linear-gradient(0deg, transparent 0 26px, #000 26px 52px); mask: repeating-linear-gradient(0deg, transparent 0 26px, #000 26px 52px); }
+.wall { position: absolute; top: 0; right: 0; left: 214px; height: 26px; background: #E9EEF2; border-bottom: 3px solid #C9D4DE; z-index: 1; padding: 5px 0;
+  background-image: repeating-linear-gradient(90deg, #E9EEF2 0 8px, transparent 8px 120px), linear-gradient(180deg, #F4FAFF, #BFDDF3); background-clip: padding-box, content-box; box-shadow: 0 6px 18px rgba(255,255,255,.55); }
+.glow { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 55% 45% at 38% 18%, rgba(255,250,235,.42), transparent 70%), radial-gradient(ellipse 50% 40% at 78% 22%, rgba(255,250,235,.32), transparent 70%);
+  box-shadow: inset 0 0 140px rgba(90,58,18,.28); }
+.reception { position: absolute; left: 0; top: 0; width: 214px; height: 100%; background: var(--stone); border-right: 3px solid var(--navy-100); z-index: 1;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 40%), linear-gradient(rgba(0,45,82,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,45,82,.025) 1px, transparent 1px); background-size: auto, 120px 120px, 120px 120px; }
+.desk { position: absolute; left: 18px; top: 16px; width: 88px; height: 66px; border-radius: 8px; background: var(--navy); border-top: 10px solid var(--white); box-shadow: 0 0 0 1px var(--navy-100), 0 4px 10px rgba(0,45,82,.18); display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 10px; }
+.desk img { height: 18px; width: auto; align-self: flex-start; }
+.desk span { font-family: var(--cond); font-weight: 700; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--light-blue); }
+.spot { display: none; }
+.board { position: absolute; z-index: 2; width: 120px; height: 96px; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 7px 8px; padding: 0 9px; border-radius: 3px;
+  border: 4px solid transparent; background: linear-gradient(#2C3135, #1E2225) padding-box, linear-gradient(135deg, #EEF1F3, #9AA3AA 35%, #DCE0E3 55%, #858E95) border-box; box-shadow: 0 6px 14px rgba(20,24,28,.35); }
+.board i { aspect-ratio: 1 / 1.414; background: #F8F8F5 repeating-linear-gradient(180deg, transparent 0 4px, #D5D9DD 4px 5px) 0 7px / 100% calc(100% - 11px) no-repeat; border-radius: 1px; box-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.board i:nth-of-type(1) { transform: rotate(-2deg); } .board i:nth-of-type(3) { transform: rotate(1.5deg); background-color: #FFF8DF; } .board i:nth-of-type(4) { transform: rotate(-1deg); }
+.board i:nth-of-type(5) { transform: rotate(2deg); background-color: #EAF5DA; } .board i:nth-of-type(6) { transform: rotate(-1.5deg); }
+.stage.portrait .board { width: 85px; height: 68px; padding: 0 6px; gap: 5px 5px; border-width: 3px; }
+.door { position: absolute; left: 60px; bottom: 0; width: 96px; height: 12px; display: flex; gap: 4px; padding: 0 4px; background: var(--navy); border-radius: 6px 6px 0 0; }
+.door i { flex: 1; margin-top: 3px; background: linear-gradient(180deg, #CCE4F5, #9CC7E6); border-radius: 2px 2px 0 0; }
+.door span { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-family: var(--cond); font-weight: 900; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #6B7C8C; }
+.door-label { position: absolute; left: 60px; bottom: 14px; width: 90px; text-align: center; font-family: var(--cond); font-weight: 700; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* Machines: the real machine photo, with a navy code plate like the sign on its tower */
+#machines { position: absolute; inset: 0; z-index: 2; }
+.machine { position: absolute; width: 144px; height: 124px; cursor: pointer; transform-origin: 0 0; }
+.machine::before { content: ""; position: absolute; left: 4px; right: 4px; top: 70px; height: 52px; border-radius: 50%; background: radial-gradient(closest-side, rgba(60,36,8,.32), transparent); filter: blur(4px); z-index: -1; }
+.machine .photo { position: absolute; left: 0; top: 0; width: 144px; height: 96px; border-radius: 10px; overflow: hidden; background: var(--studio); box-shadow: 0 0 0 1px rgba(0,45,82,.18), 0 6px 12px rgba(60,40,10,.22); transition: box-shadow .15s; }
+.machine .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; display: block; pointer-events: none; -webkit-user-drag: none; }
+.machine .plate { position: absolute; left: 6px; right: 6px; top: 88px; height: 30px; border-radius: 6px; background: var(--navy); color: var(--white); display: flex; align-items: center; gap: 7px; padding: 0 9px; white-space: nowrap; overflow: hidden; box-shadow: 0 2px 6px rgba(0,45,82,.25); }
+.machine .plate b { font-family: var(--cond); font-weight: 900; font-size: 21px; line-height: 1; letter-spacing: .02em; }
+.machine .plate span { font-family: var(--sans); font-weight: 400; font-size: 12.5px; color: var(--light-blue); overflow: hidden; text-overflow: ellipsis; }
+.machine .badge { position: absolute; right: 6px; top: 6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--kieser-blue); color: var(--white); font-family: var(--cond); font-weight: 900; font-size: 15px; display: none; align-items: center; justify-content: center; letter-spacing: .04em; box-shadow: 0 0 0 2px var(--white); }
+.machine .badge.on { display: flex; }
+.machine.valid .photo { box-shadow: 0 0 0 4px var(--green), 0 0 0 6px var(--navy), 0 6px 12px rgba(60,40,10,.22); animation: glow .8s ease-in-out infinite alternate; }
+.machine.valid .plate { background: var(--green); color: var(--navy); }
+.machine.valid .plate span { color: var(--navy); }
+@keyframes glow { to { filter: brightness(1.08); } }
+.machine.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+
+/* Actors: each sits at (0,0) translated to its centre point */
+#actors, #fxl { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#fxl { z-index: 4; }
+.actor { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: auto; }
+.client .token, .inst .token { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--cond); font-weight: 900; font-size: 18px; color: var(--white); cursor: pointer; box-shadow: 0 3px 6px rgba(0,30,55,.35); }
+.client .token { background: var(--c) center / cover no-repeat; border: 3px solid var(--c); box-shadow: 0 0 0 2px var(--white), 0 6px 12px rgba(0,30,55,.35); }
+.client.t-regular { --c: var(--c-regular); }
+.client.t-lunch { --c: var(--c-lunch); }
+.client.t-first { --c: var(--c-first); }
+.client.t-rehab { --c: var(--c-rehab); }
+.client.selected .token { outline: 3px solid var(--green); outline-offset: 2px; box-shadow: 0 0 0 7px var(--navy); }
+.client.leaving { pointer-events: none; opacity: .75; }
+.client.angry .token { background: var(--bad); }
+.client .ring { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; display: none;
+  background: conic-gradient(var(--kieser-blue) calc(var(--p, 0) * 1turn), rgba(255,255,255,.75) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 5px)); }
+.client.training .ring { display: block; }
+.client .pips { position: absolute; left: -25px; top: 23px; width: 50px; display: flex; gap: 2px; padding: 2px; border-radius: 4px; background: var(--white); box-shadow: 0 1px 3px rgba(0,30,55,.25); }
+.client .pips i { flex: 1; height: 5px; border-radius: 2px; background: var(--navy-100); }
+.client .pips i.on { background: #6FAE24; }
+.client.low .pips i.on { background: var(--warn); }
+.client.crit .pips i.on { background: var(--bad); }
+.client.crit .pips { animation: blink .5s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.client.calm .pips { display: none; }
+.bubble { position: absolute; left: 0; bottom: 27px; transform: translateX(-50%); white-space: nowrap; padding: 4px 9px 3px; border-radius: 6px; background: var(--white); color: var(--navy); font-family: var(--cond); font-weight: 900; font-size: 17px; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,30,55,.25); pointer-events: auto; cursor: pointer; z-index: 3; }
+.bubble:empty { display: none; }
+.bubble.ask { background: var(--navy); color: var(--white); }
+.bubble.opp { background: rgba(169,225,84,.88); color: var(--navy); font-size: 13px; font-weight: 700; padding: 3px 7px 2px; box-shadow: none; transition: opacity .4s linear; }
+.bubble.ask { font-size: 18px; padding: 5px 11px 4px; box-shadow: 0 0 0 3px var(--white), 0 3px 10px rgba(0,30,55,.45); animation: pop .5s ease-in-out infinite alternate; }
+.bubble.app::before { content: ""; display: inline-block; width: 7px; height: 11px; margin-right: 6px; border: 2px solid currentColor; border-radius: 2px; vertical-align: -1px; }
+.bubble .hi { display: block; margin: -1px 0 3px; padding: 1px 6px; border-radius: 40px; background: var(--green); color: var(--navy); font-size: 12px; }
+.bubble.key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border: 2px solid currentColor; border-radius: 50%; vertical-align: 0; }
+.client .badge { position: absolute; left: 8px; top: -28px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--kieser-blue); color: var(--white); font-family: var(--cond); font-weight: 900; font-size: 14px; display: none; align-items: center; justify-content: center; z-index: 4; box-shadow: 0 0 0 2px var(--white); }
+.client .badge.on { display: flex; }
+.bubble.alert { background: var(--warn); color: var(--white); animation: pop .6s ease-in-out infinite alternate; }
+.bubble.quiet { font-weight: 700; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bubble.side { left: 29px; bottom: auto; top: -16px; transform: none; text-align: left; }
+.bubble.ask .who { color: var(--light-blue); }
+.bubble .who { display: block; font-family: var(--sans); font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--muted); }
+@keyframes pop { to { transform: translateX(-50%) translateY(-3px); } }
+
+.inst { z-index: 5; pointer-events: none; }
+.inst .token { left: -22px; top: -22px; width: 44px; height: 44px; background: var(--navy) center / 92% no-repeat; border: 3px solid var(--green); cursor: default; box-shadow: 0 0 0 2px var(--white), 0 6px 14px rgba(0,30,55,.4); }
+.inst .act { position: absolute; left: -23px; top: -33px; width: 46px; height: 8px; border-radius: 4px; background: var(--white); box-shadow: 0 0 0 1px var(--navy-100); overflow: hidden; display: none; }
+.inst .act i { display: block; height: 100%; width: 0; background: var(--navy); }
+.inst.busy .act { display: block; }
+
+.fx { position: absolute; transform: translate(-50%, -50%); font-family: var(--cond); font-weight: 900; font-size: 17px; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; pointer-events: none; animation: rise 1.6s ease-out forwards; color: var(--navy); background: var(--white); padding: 3px 9px 2px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,30,55,.25); z-index: 10; }
+.fx.pts { background: var(--green); }
+.fx.chip { font-size: 15px; padding: 2px 9px 1px; border-radius: 40px; background: var(--green); color: var(--navy); box-shadow: 0 2px 6px rgba(0,30,55,.25); }
+.fx.chip.bad { background: var(--bad); color: var(--white); }
+.fx small { display: block; font-family: var(--sans); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--navy); }
+.fx.bad { color: var(--bad); }
+.fx.warn { color: var(--warn); }
+.fx.dim { color: var(--muted); font-weight: 700; font-size: 14px; background: rgba(255,255,255,.85); box-shadow: none; }
+.fx.info { color: var(--kieser-blue); font-size: 15px; }
+.fx.big { font-size: 21px; background: var(--navy); color: var(--white); }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, -30%); } 12% { opacity: 1; transform: translate(-50%, -50%); } 75% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -150%); } }
+
+/* Overlays */
+.overlay:has(.splash) { padding: 0; }
+html, body { overflow: hidden; height: 100%; margin: 0; }
+.app { height: 100%; box-sizing: border-box; }
+.slot { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; }
+/* Phones turned sideways (short, wide screens): a slim scoreboard and tiny margins so the floor fills the screen. Clears the iPhone notch. */
+@media (max-height: 600px) and (orientation: landscape) {
+  .app { gap: 4px; padding-block: 4px 4px; padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  .hud { padding: 4px 8px 4px 12px; gap: 10px; border-radius: 10px; }
+  .brandrow { gap: 8px; } .brandrow img { height: 13px; } .brand { font-size: 15px; } .shift { font-size: 10px; margin-top: 2px; }
+  .hud-right { gap: 10px; } .stat b { font-size: 16px; } .stat span { font-size: 8px; }
+  .iconbtn { width: 28px; height: 28px; } .iconbtn svg { width: 14px; height: 14px; }
+  .score { font-size: 18px !important; gap: 6px; } .score small { font-size: 10px; } .twall { width: 30px; height: 25px; }
+  .scorebox { gap: 3px; } .bar { height: 4px; }
+  .stage-wrap { border-radius: 10px; }
+  .splash { gap: 12px; padding: 3vh max(24px, env(safe-area-inset-left, 0px)) 3vh max(28px, 6vw); }
+  .splash { justify-content: center; gap: 8px !important; padding-block: 12px !important; }
+  .splash .logo { display: none; }
+  .splash h1 { font-size: clamp(28px, 9vh, 44px); }
+  .splash .pill { font-size: 11px; } .splash p { font-size: 15px; } .splash .btn.primary { font-size: 16px; padding: 11px 24px; }
+  .splash .moments { gap: 6px; } .splash .moments span { font-size: 12px; padding: 3px 10px 3px 3px; } .splash .moments img { width: 22px; height: 22px; }
+  .splash .dep b { font-size: 48px; } .splash .dep span { font-size: 14px; }
+} /* nothing on the page scrolls; screens between rounds scroll inside themselves if they must */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 700px) { .rotate-hint { display: block; text-align: center; font-family: var(--cond); font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--green); padding: 8px 0 0; } }
+.splash { position: relative; flex: 1; align-self: stretch; width: 100%; box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 6vh max(28px, 7vw); color: var(--white); background: var(--navy) center / cover no-repeat; animation: splashIn .5s ease-out; }
+.splash::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,26,48,.96) 0%, rgba(0,26,48,.82) 38%, rgba(0,26,48,.25) 75%, rgba(0,26,48,.1) 100%); }
+.splash > * { position: relative; max-width: 620px; }
+.splash .logo { height: 26px; width: auto; align-self: flex-start; }
+.splash h1 { margin: 0; font-family: var(--display); font-weight: 950; text-transform: uppercase; line-height: .9; font-size: clamp(48px, 8vw, 104px); letter-spacing: .005em; text-wrap: balance; }
+.splash p { margin: 0; font-size: clamp(16px, 1.6vw, 21px); line-height: 1.45; font-weight: 300; color: #DCEBF7; max-width: 44ch; }
+.splash .moments { display: flex; flex-wrap: wrap; gap: 10px; }
+.splash .moments span { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 40px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); font-weight: 700; font-size: 15px; }
+.splash .moments img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.splash .moments i { font-style: normal; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 40px; background: var(--green); color: var(--navy); }
+.splash .moments i.need { background: var(--white); }
+.splash .btn.primary { align-self: flex-start; font-size: 19px; padding: 16px 34px; }
+.splash .dep { display: flex; align-items: baseline; gap: 14px; font-family: var(--cond); font-weight: 900; }
+.splash .dep b { font-size: clamp(56px, 7vw, 92px); line-height: 1; color: var(--green); }
+.splash .dep span { font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: #CCE4F5; }
+@keyframes splashIn { from { opacity: 0; } }
+.overlay:has(.count) { background: rgba(0,20,40,.35) !important; backdrop-filter: none; justify-content: center; }
+.count b { display: block; font-family: var(--display); font-weight: 950; font-size: clamp(120px, 22vw, 260px); line-height: 1; color: var(--white); text-shadow: 0 10px 40px rgba(0,0,0,.45); animation: countIn .7s ease-out both; }
+@keyframes countIn { from { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); opacity: .95; } }
+.overlay { position: fixed; inset: 0; z-index: 20; overflow: auto; background: rgba(0,45,82,.55); backdrop-filter: blur(2px); display: flex; flex-direction: column; align-items: center; padding: 16px; }
+.panel { margin-block: auto; flex-shrink: 0; width: min(720px, 100%); background: var(--white); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,30,55,.35); }
+.panel .body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.hero { position: relative; min-height: 190px; background-position: 65% 40% !important; padding: 22px 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; color: var(--white); background: var(--navy) center / cover no-repeat; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(0,45,82,.96) 20%, rgba(0,45,82,.35) 65%, rgba(0,45,82,0) 85%); }
+.hero > * { position: relative; }
+.hero { padding-top: 64px; }
+.hero .logo { position: absolute; top: 20px; left: 24px; height: 22px; width: auto; }
+.pill { align-self: flex-start; background: var(--green); color: var(--navy); font-family: var(--sans); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; padding: 5px 12px; border-radius: 40px; }
+.pill.navy { background: var(--navy); color: var(--white); }
+.panel h1, .panel h2 { margin: 0; font-family: var(--display); font-weight: 950; text-transform: uppercase; line-height: .95; text-wrap: balance; letter-spacing: .005em; }
+.panel h1 { font-size: 52px; }
+.panel h2 { font-size: 34px; }
+.panel h3 { margin: 0; font-family: var(--sans); font-weight: 700; font-size: 19px; }
+.hero p { margin: 0; max-width: 46ch; color: var(--white); font-weight: 300; font-size: 16px; line-height: 1.45; }
+.panel .body p { margin: 0; line-height: 1.5; max-width: 62ch; color: var(--muted); }
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 24px; }
+.job { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 9px 2px; border-bottom: 1px solid var(--navy-100, #D6E0E9); }
+.job img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px 10px 10px 0; display: block; background: var(--navy-050); }
+.job b { font-family: var(--sans); font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.job b i { font-style: normal; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 40px; background: var(--navy); color: var(--white); }
+.job b i.bonus { background: var(--green); color: var(--navy); }
+.job span { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 8px; font-size: 14px; line-height: 1.45; min-width: 0; color: var(--navy); }
+.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--green); color: var(--navy); display: grid; place-items: center; font-family: var(--sans); font-weight: 700; font-size: 14px; }
+.steps b { font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 13px; height: 13px; border-radius: 50%; background: var(--c); display: inline-block; box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--navy-100); }
+.shifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.shiftbtn { text-align: left; padding: 0 0 11px; border-radius: 10px; border: 1px solid var(--navy-100); background: var(--navy-050); cursor: pointer; display: flex; flex-direction: column; gap: 3px; color: var(--navy); overflow: hidden; }
+.shiftbtn img { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; display: block; margin-bottom: 6px; }
+.shiftbtn b, .shiftbtn span { padding-inline: 12px; }
+.shiftbtn:disabled img { filter: grayscale(1); }
+.shiftbtn b { font-family: var(--sans); font-weight: 700; font-size: 15px; }
+.shiftbtn span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.shiftbtn:disabled { opacity: .45; cursor: not-allowed; }
+.shiftbtn:not(:disabled):hover { background: var(--light-blue); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { padding: 12px 22px; border-radius: 40px; border: 1px solid var(--navy); background: var(--white); color: var(--navy); cursor: pointer; font-family: var(--sans); font-weight: 700; font-size: 15px; }
+.btn.primary { background: var(--green); border-color: var(--green); }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.scorerow { margin-top: 12px; }
+.formnote { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--muted); }
+.btn:hover { background: var(--navy-050); }
+.btn.primary:hover { background: #9BD443; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.fact { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; border-radius: 10px; background: var(--light-blue); }
+.fact b { font-family: var(--cond); font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.fact span { font-size: 12px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .06em; }
+.verdict { font-family: var(--sans); font-weight: 700; font-size: 18px; color: var(--navy); }
+.codes { display: flex; flex-wrap: wrap; gap: 6px; }
+.codes span { display: inline-flex; align-items: center; gap: 6px; font-family: var(--cond); font-weight: 900; font-size: 15px; padding: 3px 8px 3px 3px; border-radius: 6px; background: var(--navy); color: var(--white); letter-spacing: .03em; }
+.codes img { width: 26px; height: 26px; border-radius: 4px; object-fit: cover; background: var(--studio); }
+.tip { font-size: 13px; color: var(--muted); }
+.fact b small { font-size: 16px; font-weight: 700; }
+.callout { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-radius: 10px 10px 10px 0; border: 2px solid var(--navy); }
+.callout b { font-weight: 700; font-size: 16px; }
+.callout span { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.callout.focus { border-color: var(--kieser-blue); }
+.bubble.focus { outline: 3px solid var(--kieser-blue); outline-offset: 2px; }
+.tipcard { width: min(520px, 100%); }
+.tipcard .hero { min-height: 170px; }
+.why { color: var(--navy) !important; font-size: 17px; font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qchips { position: absolute; z-index: 6; pointer-events: auto; display: flex; flex-direction: column; gap: 6px; width: 230px; transform: translate(-50%, -100%); animation: chipsIn .18s ease-out; }
+.qchips button { font-family: var(--sans); font-weight: 700; font-size: 14px; line-height: 1.25; text-align: left; padding: 8px 12px; border-radius: 12px; border: 0; background: var(--white); color: var(--navy); box-shadow: 0 3px 10px rgba(0,30,55,.28); cursor: pointer; }
+.qchips button:active { background: var(--green); }
+.qchips button:focus-visible { outline: 3px solid var(--kieser-blue); outline-offset: 2px; }
+@keyframes chipsIn { from { opacity: 0; transform: translate(-50%, -92%); } }
+.stage.portrait .qchips { width: 210px; }
+.stage.portrait .qchips button { font-size: 13px; }
+.conf-hud .bar > .mark { display: none; }
+.conf-hud .bar > .fill { background: linear-gradient(90deg, #7FB83A, var(--green)) !important; box-shadow: 0 0 12px rgba(169,225,84,.45); }
+.conf-hud .score { font-size: 34px; }
+.score small { font-size: .5em; letter-spacing: .06em; margin-right: 8px; color: var(--light-blue); }
+.score { display: inline-flex; align-items: center; gap: 10px; min-height: 42px; } /* room for the trust wall from the start, so the scoreboard never changes height */
+.twall { width: 50px; height: 42px; display: block; overflow: visible; }
+.twall .bk { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.22); stroke-width: .6; }
+.twall .bk.on { fill: url(#brick); stroke: #5E8C22; }
+.twall .bk.nb { transform-box: fill-box; transform-origin: 50% 100%; animation: brickIn .45s cubic-bezier(.2,.8,.2,1.3); }
+@keyframes brickIn { from { transform: translateY(-9px); opacity: 0; } }
+.score.bump .twall { animation: wallBump .35s ease-out; }
+@keyframes wallBump { 40% { transform: translateY(1px) scale(1.03, .97); } }
+.score .ci, .coin { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: 6px; vertical-align: .02em; background: radial-gradient(circle at 35% 30%, #E6F7C8, #A9E154 45%, #6E9E28); box-shadow: 0 0 0 2px rgba(0,45,82,.35); }
+.coin { position: fixed; z-index: 30; width: 26px; height: 13px; margin: -6px 0 0 -13px; pointer-events: none; border-radius: 3px; background: linear-gradient(180deg, #C8EE8E, #A9E154 45%, #7FB83A); box-shadow: 0 0 0 2px var(--white), 0 4px 14px rgba(169,225,84,.6); }
+.score.bump { animation: bump .35s ease-out; }
+@keyframes bump { 40% { transform: scale(1.18); color: var(--green); } }
+.puff { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120,134,148,.55), rgba(120,134,148,0)); pointer-events: none; animation: puff .9s ease-out forwards; }
+@keyframes puff { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.4) translateY(-14px); opacity: 0; } }
+.creator { background: var(--light-blue); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.creator b { font-family: var(--cond); font-weight: 900; text-transform: uppercase; letter-spacing: .05em; }
+.chips button { font-family: var(--sans); font-weight: 700; font-size: 14px; border: 1px solid var(--navy-100); border-radius: 40px; padding: 8px 14px; background: var(--white); color: var(--navy); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.stars { display: inline-flex; gap: 4px; vertical-align: -2px; margin-right: 4px; }
+.stars i { width: 13px; height: 13px; border-radius: 50%; background: var(--navy-100); }
+.stars i.on { background: var(--green); box-shadow: inset 0 0 0 2px var(--navy); }
+.big-stars { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.big-stars .stars i { width: 22px; height: 22px; }
+.job em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
+.roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.rolecard { text-align: left; padding: 0 0 10px; border-radius: 10px 10px 10px 0; border: 2px solid var(--navy-100); background: var(--white); cursor: pointer; display: flex; flex-direction: column; gap: 2px; overflow: hidden; color: var(--navy); }
+.rolecard img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; margin-bottom: 6px; }
+.rolecard b, .rolecard span { padding-inline: 10px; }
+.rolecard b { font-weight: 700; font-size: 15px; }
+.rolecard span { font-size: 12.5px; color: var(--muted); }
+.rolecard[aria-pressed="true"] { border-color: var(--navy); box-shadow: 0 0 0 3px var(--green); }
+.warn { color: var(--bad) !important; font-weight: 700; }
+.teamcard { background: var(--navy); color: var(--white); border-radius: 14px 14px 14px 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.teamcard > span { font-family: var(--cond); font-weight: 900; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.teamcard > b { font-family: var(--display); font-weight: 950; font-size: 28px; text-transform: uppercase; line-height: 1; }
+.teamcard .tc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.teamcard strong { display: block; font-family: var(--cond); font-weight: 900; font-size: 26px; line-height: 1.05; overflow-wrap: anywhere; }
+.teamcard small { font-size: 12px; color: var(--light-blue); }
+.teamcard p { margin: 0; color: var(--light-blue) !important; }
+.teamcard .btn { align-self: flex-start; margin-top: 6px; text-decoration: none; }
+.quiz { width: min(560px, 100%); }
+.quiz .q { font-size: 22px; line-height: 1.3; }
+.qopts { display: flex; flex-direction: column; gap: 10px; }
+.qopt { text-align: left; padding: 14px 16px; border-radius: 12px 12px 12px 0; border: 2px solid var(--navy-100); background: var(--white); color: var(--navy); font-family: var(--sans); font-weight: 400; font-size: 16px; line-height: 1.35; cursor: pointer; }
+.qopt:not(:disabled):hover { border-color: var(--navy); }
+.qopt.right { border-color: #4E8A16; background: #EEF8E0; font-weight: 700; }
+.qopt.wrong { border-color: var(--bad); background: #FBEAE8; }
+.qopt:disabled { cursor: default; }
+.qwhy { color: var(--navy) !important; }
+.carrp { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.carrp span { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px 10px 10px 0; background: var(--navy); color: var(--white); font-weight: 700; font-size: 14px; }
+.carrp b { font-family: var(--display); font-weight: 950; font-size: 22px; color: var(--green); line-height: 1; }
+.ql { width: 34px; height: 30px; border-radius: 6px 6px 6px 0; display: grid !important; place-items: center; background: var(--navy); color: var(--green) !important; font-family: var(--display) !important; font-weight: 950 !important; font-size: 18px !important; text-align: center !important; }
+.mbar i.q-Consistent, .mbar i.q-Available, .mbar i.q-Responsive, .mbar i.q-Reliable, .mbar i.q-Predictable { background: var(--kieser-blue); }
+.teamcard .tc strong { font-size: clamp(28px, 9vw, 40px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mbar i { transition: width .9s cubic-bezier(.2,.7,.2,1); }
+.later { opacity: 0; transform: translateY(10px); transition: opacity .6s ease-out, transform .6s ease-out; }
+.later.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .later { opacity: 1; transform: none; transition: none; } .mbar i { transition: none; } }
+.inst.mate .token { border-color: var(--white); box-shadow: 0 0 0 2px var(--navy), 0 4px 10px rgba(0,30,55,.35); }
+.inst.mine .token { border-color: var(--green); }
+.inst .tag { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); padding: 1px 6px; border-radius: 40px; background: var(--navy); color: var(--white); font-family: var(--cond); font-weight: 900; font-size: 11px; letter-spacing: .05em; white-space: nowrap; }
+.inst.mine .tag { background: var(--green); color: var(--navy); }
+.net .actor { transition: transform .13s linear; }
+.bubble .own { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; background: rgba(0,45,82,.14); font-style: normal; font-size: .8em; }
+.bubble.ask .own { background: rgba(255,255,255,.2); }
+.squad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 4px; }
+.squad > div { border: 2px dashed var(--navy-100, #C9D4DE); border-radius: 12px; padding: 10px 6px; text-align: center; min-height: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; }
+.squad > div.on { border: 2px solid var(--green); background: #F4FBEA; }
+.squad img { width: 40px; height: 40px; border-radius: 50%; background: var(--navy); }
+.squad b { font-family: var(--cond); font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+.together { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.together > div { border-radius: 12px; padding: 12px 14px; background: #EEF2F6; }
+.together > div.us { background: #EEF8E0; }
+.together strong { display: block; font-family: var(--cond); font-weight: 900; font-size: 34px; line-height: 1; }
+.together small { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+.trust { margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: #FDECEA; border-left: 5px solid var(--warn); display: flex; flex-direction: column; gap: 3px; color: var(--navy); }
+.trust b { font-family: var(--cond); font-weight: 900; font-size: 22px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.1; }
+.trust span { font-size: 15px; }
+.trust.ok { background: #EEF8E0; border-left-color: var(--green); }
+.trust ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.trust li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.trust li img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }
+.trust li b { font-family: var(--sans); font-size: 15px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+.busy .bz { display: grid; grid-template-columns: 84px 68px 22px auto; align-items: baseline; gap: 8px; justify-content: start; font-variant-numeric: tabular-nums; }
+.busy .bz b { font-family: var(--cond); font-weight: 900; text-transform: uppercase; letter-spacing: .05em; }
+.busy .bz span { font-size: 20px; color: var(--muted); }
+.busy .bz i { font-style: normal; color: var(--muted); }
+.busy .bz strong { font-family: var(--cond); font-weight: 900; font-size: 28px; }
+.busy .bz strong.down { color: var(--warn); }
+.busy p { margin: 6px 0 0; }
+.teamcard .tc small { font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.huddle { background: var(--light-blue); border-radius: 14px 14px 14px 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.huddle > span { font-family: var(--cond); font-weight: 900; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+.huddle > b { font-size: 17px; }
+.huddle ol { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.client .lock { display: none; position: absolute; left: 9px; top: 4px; width: 13px; height: 10px; border-radius: 2px; background: linear-gradient(160deg, #F2D16B, #C99A1E 60%, #A87C12); box-shadow: 0 0 0 1.5px var(--white); z-index: 2; }
+.client .lock::before { content: ""; position: absolute; left: 2.5px; top: -6px; width: 8px; height: 7px; border: 2px solid #B8891A; border-bottom: 0; border-radius: 5px 5px 0 0; box-sizing: border-box; }
+.client.padlock .lock { display: block; }
+.changing { position: absolute; border-radius: 12px; background: linear-gradient(180deg, #2E4459, #22374B); box-shadow: 0 0 0 2px #1A2D40, 0 6px 16px rgba(0,30,55,.28); }
+.changing span { position: absolute; left: 10px; top: 8px; font-family: var(--cond); font-weight: 900; font-size: 11px; letter-spacing: .03em; white-space: nowrap; text-transform: uppercase; color: var(--green); }
+.changing .rooms { position: absolute; left: 6px; right: 6px; top: 26px; bottom: 6px; display: grid; grid-template-columns: repeat(3, 1fr); }
+.changing .rooms > div { padding: 0 4px; display: flex; flex-direction: column; gap: 4px; }
+.changing .rooms > div + div { border-left: 2px solid rgba(204,228,245,.16); }
+.changing .rooms b { font-family: var(--cond); font-weight: 700; font-size: 11px; line-height: 1.05; letter-spacing: .02em; text-transform: uppercase; color: #CCE4F5; min-height: 24px; }
+.changing .lockers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; }
+.changing .lockers i { position: relative; background: linear-gradient(180deg, #4C6680, #3D566F) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; height: 16px; border-radius: 2px; background: #B2BAC1; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
+.stage.portrait .changing .rooms b { font-size: 9px; letter-spacing: 0; }
+.stage.portrait .changing .lockers i { height: 12px; }
+.bubble.edgeL { left: 34px; }
+.bubble.edgeL::after { left: 12px !important; }
+.bubble:not(.side)::after { content: ""; position: absolute; left: calc(50% - 5px); bottom: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 0 0 2px 0; z-index: -1; }
+.quiz .body { gap: 14px; }
+.asker { display: flex; align-items: flex-start; gap: 14px; }
+.asker .face { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; flex: 0 0 92px; box-shadow: 0 0 0 3px var(--green), 0 8px 20px rgba(0,30,55,.25); animation: faceIn .35s ease-out; }
+@keyframes faceIn { from { transform: scale(.7); opacity: 0; } }
+.speech { position: relative; flex: 1; min-width: 0; background: var(--navy); color: var(--white); border-radius: 16px; padding: 12px 16px; margin-top: 8px; animation: faceIn .35s .08s ease-out both; }
+.speech::before { content: ""; position: absolute; left: -7px; top: 22px; width: 14px; height: 14px; background: var(--navy); transform: rotate(45deg); border-radius: 2px; }
+.speech span { position: relative; display: block; font-family: var(--cond); font-weight: 900; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); }
+.speech p { position: relative; margin: 4px 0 0; color: var(--white) !important; font-size: 18px; line-height: 1.35; font-weight: 400; }
+.memo { align-self: flex-start; background: var(--light-blue); border-radius: 40px; padding: 6px 14px; font-size: 14px; }
+.memo b { font-weight: 700; margin-right: 4px; }
+.quiz .q { font-size: 17px; }
+.overlay { background: rgba(0,20,40,.62) !important; backdrop-filter: blur(4px); }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { display: grid; grid-template-columns: minmax(0, 170px) minmax(60px, 1fr) 64px; gap: 12px; align-items: center; }
+.mrow img { width: 44px; height: 30px; border-radius: 6px 6px 6px 0; object-fit: cover; }
+.mrow b { font-weight: 700; font-size: 14px; }
+.mrow span { text-align: right; font-family: var(--cond); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mbar { height: 10px; border-radius: 5px; background: var(--navy-100); overflow: hidden; }
+.mbar i { display: block; height: 100%; background: var(--navy); border-radius: 5px; }
+.mrows.opps .mbar i { background: #6FAE24; }
+.voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.voices blockquote { margin: 0; padding: 14px 16px; border-radius: 10px 10px 10px 0; background: var(--light-blue); display: flex; flex-direction: column; gap: 8px; }
+.voices p { margin: 0; color: var(--navy) !important; font-size: 15px; line-height: 1.45; }
+.voices cite { font-style: normal; font-size: 12px; font-weight: 700; color: var(--navy); letter-spacing: .02em; }
+
+@media (max-width: 720px) {
+  .hud { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .hud-right { justify-content: space-between; }
+  .scorebox { grid-row: 3; }
+  .hero::before { background: linear-gradient(180deg, rgba(0,45,82,.45), rgba(0,45,82,.94) 55%); }
+  .brandrow img { height: 18px; }
+  .brand { font-size: 19px; }
+  .shift { font-size: 13px; }
+  .stat b { font-size: 19px; }
+  .hud-right { gap: 10px; }
+  .steps { grid-template-columns: 1fr; }
+  .mrow { grid-template-columns: minmax(0, 1fr) 64px 50px; gap: 8px; }
+  .mrow img { width: 34px; height: 26px; }
+  .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel .body { padding: 18px; }
+  .hero { padding: 56px 18px 18px; min-height: 170px; }
+  .hero .logo { left: 18px; top: 16px; height: 18px; }
+  .panel h1 { font-size: 40px; }
+  .panel h2 { font-size: 28px; }
+}
+/* Phone floor plan: narrower reception and compact machines, drawn larger on screen */
+.stage.portrait .wall { left: 150px; }
+.stage.portrait .reception { width: 150px; }
+.stage.portrait .desk { left: 10px; top: 12px; width: 64px; height: 60px; padding-left: 7px; }
+.stage.portrait .desk img { height: 14px; }
+.stage.portrait .desk span { font-size: 9px; letter-spacing: .03em; }
+.stage.portrait .door, .stage.portrait .door-label { left: 4px; width: 62px; }
+.stage.portrait .machine { width: 120px; height: 108px; }
+.stage.portrait .machine .photo { width: 120px; height: 80px; }
+.stage.portrait .machine .plate { top: 74px; height: 28px; left: 4px; right: 4px; padding: 0 7px; gap: 5px; }
+.stage.portrait .machine .plate b { font-size: 20px; }
+.stage.portrait .machine .plate span { font-size: 12px; }
+.stage.portrait .bubble.side { left: 25px; font-size: 16px; padding: 3px 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .machine.valid .photo, .machine.shake, .bubble.alert, .bubble.opp, .client.crit .pips { animation: none; }
+  .fx { animation-duration: 1.6s; animation-timing-function: steps(1); }
+}
+/* Phones sideways: keep the scoreboard on one row (later in the sheet so it wins over the narrow-screen rules). */
+@media (max-height: 600px) and (orientation: landscape) {
+  .hud { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
+  .hud-right { justify-content: flex-end; gap: 10px; }
+  .scorebox { grid-row: auto; } .score { min-height: 25px; }
+  .brandrow img { height: 13px; } .brand { font-size: 15px; } .shift { font-size: 10px; } .stat b { font-size: 16px; }
+  .stage-wrap.has-overlay { min-height: 0; }
+}
+/* Phones sideways: the client question card fits on one screen (face beside the question, compact answers). */
+@media (max-height: 600px) and (orientation: landscape) {
+  .overlay { padding: 8px; }
+  .quiz { width: min(720px, 100%); }
+  .quiz .body { gap: 8px; padding: 12px 16px 14px; }
+  .asker .face { width: 52px; height: 52px; flex-basis: 52px; }
+  .speech { padding: 8px 12px; margin-top: 2px; } .speech p { font-size: 15px; margin-top: 2px; }
+  .memo { font-size: 12px; padding: 4px 10px; } .quiz .q { font-size: 15px; }
+  .qopts { gap: 6px; } .qopt { padding: 8px 12px; font-size: 14px; }
+  .quiz .row .btn { padding: 8px 18px; font-size: 15px; }
+}
+</style>
+
+<div class="app">
+  <header class="hud">
+    <div>
+      <div class="brandrow"><img src="img/logo-kieser-white-tight.png" alt="Kieser"><div class="brand">Client Keeper</div></div>
+      <div class="shift" id="shiftName"></div>
+    </div>
+    <div class="scorebox">
+      <div class="scoreline">
+        <span class="score" id="score">0</span>
+        <span class="chain" id="chain"></span>
+        <span class="targets" id="targets" hidden></span>
+      </div>
+      <div class="bar"><div class="fill" id="fill"></div><div class="mark" id="goalMark" style="left:65%"></div></div>
+    </div>
+    <div class="hud-right">
+      <div class="stat"><b id="clock">6:30</b><span>Clock</span></div>
+      <div class="stat"><b id="moments">0/0</b><span>SIMIs</span></div>
+      <div class="stat" hidden><b id="served">0/0</b><span>Done</span></div>
+      <div class="stat" id="walkStat"><b id="walkouts">0</b><span>Walked</span></div>
+      <button class="iconbtn" id="soundBtn" aria-label="Sound on" title="Sound"><svg viewBox="0 0 24 24"><path id="soundIcon" d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.2-1.2a3.3 3.3 0 0 0 0-4.6zM18.4 6a8.5 8.5 0 0 1 0 12l-1.2-1.2a6.8 6.8 0 0 0 0-9.6z"/></svg></button>
+      <button class="iconbtn" id="pauseBtn" aria-label="Pause" title="Pause (Space)"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    </div>
+  </header>
+
+  <div class="rotate-hint" aria-hidden="true">Turn your phone sideways for the best view</div>
+  <div class="slot" id="slot">
+  <div class="stage-wrap" id="wrap">
+    <div class="stage" id="stage">
+      <div class="wall"></div><div class="glow"></div>
+      <div class="board" id="board"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="reception">
+        <div class="desk" id="desk"><img src="img/logo-kieser-white-tight.png" alt="Kieser"><span>Reception</span></div>
+        <div id="spots"></div>
+        <div class="changing" id="changing"><span>Changing rooms</span><div class="rooms"><div><b>Male</b><div class="lockers"><i></i><i></i><i></i><i></i></div></div><div><b>All gender</b><div class="lockers"><i></i><i></i><i></i><i></i></div></div><div><b>Female</b><div class="lockers"><i></i><i></i><i></i><i></i></div></div></div></div>
+        
+        <div class="door" id="door"><i></i><i></i><span>Entrance</span></div>
+      </div>
+      <div id="machines"></div>
+      <div id="actors"></div>
+      <div id="fxl"></div>
+    </div>
+    <div class="overlay" id="overlay"></div>
+  </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  const $ = s => document.getElementById(s);
+  const wrap = $('wrap'), stage = $('stage'), overlay = $('overlay');
+  const mLayer = $('machines'), aLayer = $('actors'), fxLayer = $('fxl');
+
+  // Codes and names follow the studio's machine list (machines.json in the rep scorer).
+  const MACHINES = {
+    B1: 'Leg Extension', B5: 'Leg Curl', B7: 'Seated Leg Curl', B8: 'Dorsi Flexion',
+    B6: 'Leg Press', D6: 'Chest Press', D7: 'Seated Dip', E3: 'Overhead Press',
+    E1: 'Overhead Press (rear)', C7: 'Row', C3: 'Pulldown',
+    A1: 'Hip Extension', A3: 'Hip Abduction', A4: 'Hip Adduction', C1: 'Pullover', C5: 'Torso Row',
+    D5: 'Arm Cross', E2: 'Lateral Raise', 'F1.1': 'Trunk Rotation', 'F3.1': 'Lumbar Extension',
+    G1: 'Shrug', G5: 'Neck Extension', H1: 'Curl', H2: 'Triceps'
+  };
+  const TYPES = {
+    regular: { label: 'Regular', decay: 1, tip: 1, train: [13, 17], setup: 1.3, alert: .4, app: .3, push: .6, key: .15, needSetup: .3 },
+    lunch:   { label: 'Lunch break', decay: 1.7, tip: 1.6, train: [11, 14], setup: 1.1, alert: .35, app: .25, push: .5, key: .2, needSetup: .25 },
+    first:   { label: 'First visit', decay: .8, tip: 1.3, train: [14, 18], setup: 2.8, alert: .75, app: .85, push: .7, key: .35, needSetup: 1 },
+    rehab:   { label: 'Physio referral', decay: .7, tip: 1.3, train: [16, 21], setup: 2.0, alert: .5, app: .6, push: .5, key: .2, needSetup: .6 }
+  };
+  // Photos: machines from the Team Machine Awareness set (E1 and E3 share one), people from the Kieser Clinic Image Library.
+  const A = window.A || (p => p);
+  const MIMG = c => `img/machine/${(c === 'E1' ? 'E3' : c).replace('.', '_')}.jpg`;
+  const PALIAS = { event: 'review', promo: 'desk', refer: 'rebook' };
+  const PHOTO = p => `img/photo/${PALIAS[p] || p}.jpg`;
+  const APP_ISSUES = ['App help', 'I stopped the clock early', 'App frozen', 'I need to book a review'];
+  const JOBS = { setup: 'Setup', coach: 'Form', push: 'Encourage', app: 'App', key: 'Key', hello: 'Hello', bye: 'Goodbye', celebrate: 'Celebrate' };
+  // The point of the game: every visit offers moments to add value. Opportunities are optional extras a client
+  // remembers; needs are things that go wrong for them if nobody steps in.
+  // Each discipline sees its own moments. These are drafts for discipline leads to check.
+  const ROLES = {
+    ca: { name: 'Client Advisor', where: 'Front desk and door', photo: 'tour',
+      opps: ['hello', 'tour', 'rebook', 'event', 'promo', 'refer', 'bye'], needs: ['desk', 'key'],
+      unlock: [['hello', 'desk', 'bye'], ['tour', 'rebook', 'event', 'promo', 'refer'], ['key']], boost: { first: 1 } },
+    es: { name: 'Exercise Scientist', where: 'Training floor', photo: 'setup', quiz: true,
+      opps: ['hello', 'push', 'celebrate', 'progress', 'bye'], needs: ['setup', 'health', 'coach', 'app', 'key'],
+      unlock: [['hello', 'setup', 'bye'], ['health', 'push', 'coach'], ['celebrate', 'progress', 'app'], ['key']], boost: {} },
+    ep: { name: 'Exercise Physiologist', where: 'Floor and consult desk', photo: 'role-ep', quiz: true,
+      opps: ['hello', 'feel', 'push', 'progress', 'bye'], needs: ['health', 'bp', 'setup', 'coach'],
+      unlock: [['hello', 'health', 'bye'], ['setup', 'bp', 'push', 'coach'], ['feel', 'progress']], boost: { first: 1, rehab: 1 } },
+    physio: { name: 'Physio', where: 'Floor and treatment area', photo: 'role-physio', quiz: true,
+      opps: ['hello', 'symptoms', 'progress', 'handover', 'bye'], needs: ['health', 'letest', 'setup', 'coach'],
+      unlock: [['hello', 'health', 'bye'], ['setup', 'letest', 'coach'], ['symptoms', 'progress', 'handover']], boost: { rehab: 2 } }
+  };
+  let ROLE = ROLES.es, OPPS = ROLE.opps, NEEDS = ROLE.needs;
+  // Opportunities that open for a while on a client, then close if nobody takes them.
+  const TIMED = ['tour', 'rebook', 'feel', 'review', 'symptoms', 'handover', 'progress', 'event', 'promo', 'refer'];
+  // Questions a client has after reading the notice board.
+  const BOARD_KINDS = ['event', 'promo', 'refer'];
+  // Clients ask about the machine they are on. Answers come from the Team Machine Awareness answer key
+  // (what to watch for, an internal cue, an external cue) and the coaching rules in the rep scorer's machines.json.
+  const MKEY = {
+    A1: ['Lumbar arching or the pelvis tilting forward in place of the glutes', 'Feel your glutes squeezing hard at the top of the movement.', 'Drive your heels down through the platform to press your hips forward.'],
+    A3: ['Torso rocking to help move the leg, or the leg turning out', 'Feel the outer hip and glute working as the leg presses out.', 'Press the pad out to the side, like pushing a door open.'],
+    A4: ['A jerky, ballistic start from the stretched position', 'Feel your inner thighs squeezing the legs together.', 'Squeeze the pads together smoothly, like closing scissors.'],
+    B1: ['Hips lifting off the seat, or momentum through the sticking point', 'Feel the quads squeezing hard at the top of the extension.', 'Push your shin forward smoothly against the pad, like kicking through water.'],
+    B5: ['Hips lifting off the pad, with the lower back helping the curl', 'Feel your hamstrings driving the heel toward your glutes.', 'Curl your heel up toward the ceiling.'],
+    B6: ['Heels lifting, knees caving inward, or a hard, aggressive lockout', 'Feel your quads and glutes driving through the whole foot.', 'Push the platform away powerfully through your heels.'],
+    B7: ['The back arching or lifting off the pad to help', 'Feel the hamstrings contracting to pull the pad down.', 'Pull the pad down and back in a smooth arc.'],
+    C1: ['Ribs flaring or the lower back arching as the arms go overhead', 'Feel your lats stretching, then driving the arms down.', 'Pull the bar down and around in a wide arc, like drawing a rainbow.'],
+    C3: ['Wrong pad height causing a shrug or an over-reach', 'Feel your back muscles driving the pull, not your arms.', 'Pull your elbow to your hip in a smooth arc.'],
+    C5: ['The lower back rounding at the start of the pull', 'Feel your shoulder blades squeezing together first.', 'Pull your elbows straight back, like starting a lawnmower.'],
+    C7: ['The lower back rounding as fatigue sets in, or leaning into momentum', 'Feel the mid-back squeezing the shoulder blades together.', 'Row your elbows back past your ribs.'],
+    D5: ['The elbows dropping past the shoulder line at the stretch', 'Feel your chest stretching, then squeezing the arms together.', 'Hug a big beach ball together in front of your chest.'],
+    D6: ['Elbows flaring past about 90 degrees, or the pads slamming back', 'Feel your chest pressing the handles together and forward.', 'Push the handles forward, like pushing a heavy door shut.'],
+    D7: ['Leaning forward into the chest, or locking the elbows hard at the top', 'Feel your triceps and chest driving you upward.', 'Press your body straight up away from the floor.'],
+    E1: ['Shrugging into the press, or arching the lower back for extra range', 'Feel the shoulders driving the weight straight overhead.', 'Press the handles straight up toward the ceiling.'],
+    E3: ['The lower back arching for range, or shrugging near the top', 'Feel the shoulders pressing the weight straight up.', 'Press the handles up and slightly in, forming a triangle overhead.'],
+    'F1.1': ['The hips rotating along with the torso', 'Feel the obliques twisting the ribcage over a stable pelvis.', 'Turn your ribcage, like twisting a steering wheel.'],
+    E2: ['A shrug doing the work of the raise, or swinging with momentum', 'Feel the side of the shoulder lifting the arm.', 'Raise your elbows out to the sides, like wings.'],
+    H1: ['The shoulder drifting forward to help the curl', 'Feel the biceps shortening to curl the weight up.', 'Curl the handle up toward your shoulder.'],
+    'F3.1': ['Bouncing or using momentum instead of smooth control', 'Feel the low back muscles working smoothly through the range.', 'Press your upper back into the pad in a slow, steady arc.'],
+  };
+  // What a setup involves on each machine: [setting, how it is set]. Drafts, being checked on the content review page.
+  const SETUP = {
+    A1: [['Leg pad', 'Pad on the back of the thigh, just above the knee'], ['Start position', 'Range set so the hip starts in a comfortable stretch']],
+    A3: [['Start width', 'Legs start together, pads on the outside of the knees']],
+    A4: [['Start width', 'Legs open to a comfortable stretch, no further']],
+    B1: [['Back rest', 'Knee joint lined up with the machine\'s axis'], ['Shin pad', 'Pad sits just above the ankle'], ['Start angle', 'Range set to a comfortable bend at the start']],
+    B5: [['Knee on axis', 'Knee joint lined up with the axis, kneecap just off the pad'], ['Ankle pad', 'Pad sits just above the heel']],
+    B6: [['Foot position', 'Whole foot flat on the plate, hip-width apart']],
+    B7: [['Back rest', 'Knee joint lined up with the machine\'s axis'], ['Ankle pad', 'Pad sits just above the heel']],
+    C1: [['Seat height', 'Shoulder joint lined up with the machine\'s axis'], ['Start position', 'Arms start in a comfortable stretch overhead']],
+    C3: [['Seat height', 'Arms fully stretched to reach the handles']],
+    C7: [['Chest pad', 'Distance set so the arms are long at the start']],
+    D5: [['Seat height', 'Shoulders level with the machine\'s axis'], ['Start position', 'Arms open to a comfortable chest stretch']],
+    D6: [['Seat height', 'Handles at mid-chest height'], ['Back rest', 'Start depth set to a comfortable chest stretch']],
+    D7: [['Seat height', 'Handles reached with a comfortable bend at the elbow']],
+    E1: [['Seat height', 'Handles at shoulder height']],
+    E2: [['Seat height', 'Shoulder joint lined up with the machine\'s axis']],
+    E3: [['Seat height', 'Handles at shoulder height']],
+    'F1.1': [['Seat height', 'Spine lined up with the machine\'s axis'], ['Thigh pads', 'Hips locked so only the trunk turns'], ['Start position', 'Range set to a comfortable rotation']],
+    'F3.1': [['Seat and foot plate', 'Hips locked so the movement comes from the lower back'], ['Range limit', 'Range set to the client\'s pain-free movement']],
+    H1: [['Seat height', 'Elbows lined up with the machine\'s axis']]
+  };
+  const HARD_STOP = ['A3', 'A4', 'F1.1'];
+  const ASK_ON = ['hello', 'setup', 'coach', 'push', 'health', 'progress', 'feel', 'symptoms', 'letest', 'bp'];
+  const NOPE = new Set(['A1-2', 'C1-2', 'C3-0', 'C5-0', 'C7-0', 'D6-0', 'D7-0', 'D7-2', 'E3-0', 'E3-2', 'F3.1-2']);
+  const ok = (code, idx) => !NOPE.has(code + '-' + idx);
+  const others = (code, idx, n) => shuffle(Object.keys(MKEY).filter(k => k !== code && ok(k, idx) && MKEY[k][idx] !== MKEY[code][idx])).slice(0, n).map(k => MKEY[k][idx]);
+  function makeQuestion(c, kind) {
+    const code = c.machine && MKEY[c.machine.code] ? c.machine.code : null;
+    const where = code ? `${code} ${MACHINES[code]}` : '';
+    const bank = [];
+    if (code && kind === 'coach' && ok(code, 0)) bank.push({ q: `Was I doing something wrong on the ${MACHINES[code]}?`,
+      a: [MKEY[code][0], ...others(code, 0, 2)], why: `On the ${code}, watch for ${MKEY[code][0].toLowerCase()}.` });
+    if (code && (kind === 'push' || kind === 'coach') && ok(code, 2)) bank.push({ q: 'What should I focus on to push harder?',
+      a: [MKEY[code][2], MKEY[code][1], ...others(code, 2, 1)],
+      why: `For more force, lead with the external cue for this machine. The internal cue ("${MKEY[code][1]}") builds awareness, not power.` });
+    if (code && (kind === 'setup' || kind === 'health' || kind === 'letest' || kind === 'bp') && ok(code, 1)) bank.push({ q: 'Where should I feel this working?',
+      a: [MKEY[code][1], ...others(code, 1, 2)], why: `That is the internal cue for the ${code}: it draws attention to the muscle doing the work.` });
+    if (code && ok(code, 0) && ok(code, 2)) bank.push({ q: 'How would you remind me to keep my form here?',
+      a: [MKEY[code][2], `Try not to let ${MKEY[code][0].charAt(0).toLowerCase() + MKEY[code][0].slice(1)}.`, 'Don\'t rush it, and don\'t bounce out of the bottom.'],
+      why: 'Both other answers name the right fault, but they say what not to do. Cues are always positive: tell the client what to do.' });
+    bank.push({ q: 'Can I rest the weights at the bottom between reps?',
+      a: ['No. Stop just before the weights touch, then start the next rep.', 'Yes, a quick touch is fine to reset.', 'Only on the last few reps, when it gets hard.'],
+      why: 'The weights shouldn\'t touch down between reps. Stopping just short keeps the muscle working for the whole set.' });
+    bank.push({ q: 'Does it matter if the pause at the top gets shorter?',
+      a: ['Yes. Hold the full pause on every rep.', 'Shorten it when you tire, so your form stays clean.', 'Hold it until the last two reps, then keep moving.'],
+      why: 'Cutting a hold short costs quality on every machine, at both ends of the movement, including the hard last reps.' });
+    const fresh = bank.filter(b => !G.quiz.used.includes(b.q + b.a[0]));
+    const pool = fresh.length ? fresh : bank;
+    const pref = pool.filter(b => b.a[0] === (code && MKEY[code][0]) || kind !== 'coach');
+    const Q = pick(pref.length ? pref : pool);
+    G.quiz.used.push(Q.q + Q.a[0]);
+    return { client: c.name, face: c.face, margaret: c.margaret, where, q: Q.q, why: Q.why, right: Q.a[0], options: shuffle(Q.a.slice()) };
+  }
+
+  // Personal SIMIs, after the "Small Deposits, Compounding Trust" film: remember what matters to them.
+  const LIFE = [
+    ['their daughter\'s footy final', 'How did your girl go in her footy final?', "how did the footy final go?"],
+    ['the stairs at home getting hard', 'How did the stairs treat you this week?', "how are the stairs at home?"],
+    ['a trip to the beach with the grandkids', 'Did you make it down to the beach with the grandkids?', "did you get to the beach?"],
+    ['a new puppy', 'How is the new puppy settling in?', "how's the new puppy?"],
+    ['a birthday on Saturday', 'Happy birthday for Saturday! Get up to anything fun?', "happy birthday for Saturday!"],
+    ['a knee scan this week', 'How did the knee scan go?', "how did the knee scan go?"],
+    ['training for a charity walk', 'Not long until the charity walk now. How is it feeling?', "how's the walk training going?"]
+  ];
+  const GENERIC = ['Great to see you! How has your week been?', 'Morning! Looking forward to today\'s session?', 'Hi! How are you feeling today?'];
+  function makePersonal(c) {
+    const [detail, line] = c.life;
+    const other = pick(LIFE.filter(l => l !== c.life))[1];
+    return { client: c.name, face: c.face, margaret: c.margaret, simi: true, say: 'Morning! Good to be back.', memo: detail,
+      q: 'What do you say?', right: line, options: shuffle([line, pick(GENERIC), other]),
+      why: 'Warm is good, but specific is the deposit: it shows you remembered. Getting their story mixed up does the opposite. No single deposit changes much. The pattern does.' };
+  }
+
+  // How a SIMI is said matters: one specific, one generic, one off the mark. Quality 2, 1, 0.
+  // Choice chips are switched off: list SIMI kinds here to turn them back on.
+  const QUAL_KINDS = [];
+  function chipOptions(c, kind) {
+    if (kind === 'hello') {
+      const other = pick(LIFE.filter(l => l !== c.life));
+      return [[`Hi ${c.name}, ${c.life[2]}`, 2], ['Hi! Good to see you.', 1], [`Hi ${c.name}, ${other[2]}`, 0]];
+    }
+    if (kind === 'push') return [['Two more. Slow and smooth, you\'ve got this.', 2], ['Good job, keep going.', 1], ['Nearly done, push them out fast!', 0]];
+    const where = c.celebCode && MACHINES[c.celebCode] ? `on the ${MACHINES[c.celebCode]}` : 'today';
+    return [[`A new weight ${where}. That's real progress!`, 2], ['Nice work today.', 1], ['Don\'t go up too quickly next time.', 0]];
+  }
+  let openChips = null;
+  function closeChips() { if (openChips) { openChips.el.remove(); clearTimeout(openChips.t); openChips = null; } }
+  function showChips(c, kind, then) {
+    if (openChips && openChips.c === c && openChips.kind === kind) return;
+    closeChips();
+    const el = document.createElement('div');
+    el.className = 'qchips';
+    const x = Math.max(PORTRAIT ? 108 : 118, Math.min(W - (PORTRAIT ? 108 : 118), c.x)), y = Math.max(170, c.y - 62);
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    shuffle(chipOptions(c, kind)).forEach(([text, q]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text;
+      b.addEventListener('pointerdown', e => { e.stopPropagation(); closeChips(); (c.q = c.q || {})[kind] = q; then(); });
+      el.appendChild(b);
+    });
+    el.addEventListener('pointerdown', e => e.stopPropagation());
+    aLayer.appendChild(el);
+    openChips = { el, c, kind, t: setTimeout(closeChips, 6000) };
+  }
+
+  const DESK_ISSUES = ['Membership question', 'Card declined', 'App will not load'];
+  const MOMENT = {
+    hello: 'Say hello', push: 'Encourage', celebrate: 'Celebrate progress', bye: 'Say goodbye',
+    setup: 'Set up', coach: 'Form check', app: 'App help', key: 'Lost locker key',
+    tour: 'Show them around', rebook: 'Book next session', desk: 'Desk question',
+    feel: 'Check how they feel', bp: 'BP check', review: 'Review progress',
+    symptoms: 'Check on symptoms', letest: 'LE strength test', handover: 'Hand over to the ES',
+    health: 'Health check', progress: 'Discuss progress',
+    event: 'Education evening?', promo: 'Promotion?', refer: 'Refer a friend?'
+  };
+  const SAID_GOOD = {
+    hello: 'They greeted me by name when I walked in', push: 'They pushed me for two more reps',
+    celebrate: 'Someone noticed I had earned a heavier weight', bye: 'I got a proper goodbye on the way out',
+    setup: 'My machine was set up just right', coach: 'They caught my form before it went wrong',
+    app: 'They sorted the app for me', key: 'They helped me find my locker key',
+    tour: 'Someone walked me to my first machine', rebook: 'My next session was booked before I left',
+    desk: 'They sorted my membership question in a minute', feel: 'They asked how I was feeling today',
+    bp: 'They checked my blood pressure before I started', review: 'They showed me how much stronger I have got',
+    symptoms: 'They asked how my back was responding', letest: 'My strength test was done on time',
+    handover: 'They introduced me to the ES who will look after me',
+    health: 'They went through my health check before I started', progress: 'We talked through how my program is going',
+    answer: 'They answered my question clearly', chat: 'They remembered what I told them last time',
+    event: 'They booked me into the education evening', promo: 'They explained the promotion on the board',
+    refer: 'They showed me how to bring a friend along'
+  };
+  const SAID_BAD = {
+    hello: 'Nobody said hello when I came in', push: 'I finished my set on my own',
+    celebrate: 'Nobody noticed I had gone up a weight', bye: 'I left without anyone saying goodbye',
+    setup: 'I waited ages for someone to set up my machine', coach: 'Nobody checked my form',
+    app: 'I could not get the app to save my set', key: 'I was stuck looking for my locker key',
+    tour: 'On my first visit nobody showed me where to go', rebook: 'Nobody offered to book my next session',
+    desk: 'I was stuck at the desk with a membership problem', feel: 'Nobody asked how I was feeling',
+    bp: 'I sat waiting for my blood pressure check', review: 'Nobody went over my progress with me',
+    symptoms: 'Nobody asked how my pain was going', letest: 'I waited around for my strength test',
+    handover: 'I did not know who would look after me next time',
+    health: 'I waited a while for my health check', progress: 'Nobody talked to me about my progress',
+    answer: 'The answer to my question did not sound right', chat: 'They did not remember anything I told them',
+    event: 'I wanted to ask about the education evening but nobody came over', promo: 'Nobody could tell me about the promotion',
+    refer: 'I wanted to refer a friend but did not know how'
+  };
+  const CELEB_WINDOW = 10;
+  // CARRP: consistent, available, responsive, reliable, predictable. Each moment practises one quality.
+  const CARRP = ['Consistent', 'Available', 'Responsive', 'Reliable', 'Predictable'];
+  const QUAL = {
+    hello: 'Consistent', bye: 'Consistent', chat: 'Consistent',
+    tour: 'Available', desk: 'Available', app: 'Available', key: 'Available',
+    push: 'Responsive', celebrate: 'Responsive', feel: 'Responsive', symptoms: 'Responsive', coach: 'Responsive',
+    setup: 'Reliable', progress: 'Reliable', rebook: 'Reliable', handover: 'Reliable', review: 'Reliable',
+    health: 'Predictable', bp: 'Predictable', letest: 'Predictable', answer: 'Predictable',
+    event: 'Available', promo: 'Available', refer: 'Available'
+  };
+  // Shown the first time each moment comes up, so the game teaches as it goes.
+  const WHY = {
+    event: 'A client reading about an education evening is curious. Walk over, answer, and book them in while the interest is there.',
+    promo: 'A question about a promotion is a buying signal. A quick, clear answer turns interest into a decision.',
+    refer: 'A client who wants to refer a friend is your best advocate. Make it easy for them on the spot.',
+    hello: 'A greeting by name tells a client they are known here, before they have touched a machine.',
+    push: 'The last reps are the hardest and the ones that count. A word at the right moment helps them finish strong.',
+    celebrate: 'Earning a heavier weight is real progress. When someone notices, the client feels it too.',
+    bye: 'The end of a visit is the part a client remembers. A goodbye by name brings them back.',
+    setup: 'The right seat and pad settings make the exercise safe and effective. First visits always need you.',
+    coach: 'Slow, controlled reps through the full range are the method. Catch a fault before it becomes a habit.',
+    app: 'If a set does not save, their progress record has a gap. A quick fix keeps their program on track.',
+    key: 'A small problem can spoil a good session. Sorting it quickly is part of the service.',
+    tour: 'A first visit can feel daunting. Walking them to their first machine turns a strange room into their clinic.',
+    rebook: 'Clients who leave with their next session booked keep coming back. It is easiest to book while they are still here.',
+    desk: 'A membership or check-in problem at the start colours the whole visit. Solve it quickly and kindly.',
+    feel: 'For clients managing a health condition, asking how they feel today shows you are looking out for them.',
+    bp: 'Some clients need their blood pressure checked before they train. It keeps them safe and shows we take their health seriously.',
+    review: 'Showing a client how far they have come makes the effort feel worth it and keeps them going.',
+    symptoms: 'Asking how their pain is responding helps you adjust their program, and tells them their recovery matters.',
+    letest: 'A strength test measures where they start from, so every later session can show real progress.',
+    handover: 'A warm handover means the next clinician knows the plan, and the client does not have to explain everything again.',
+    health: 'The health check questions catch any change since their last visit, so the session stays safe and the program stays right for them.',
+    progress: 'Talking through their progress connects the effort to the result, and is the moment to agree what comes next.'
+  };
+  const HOW = {
+    event: 'A client stops at the notice board and a ? appears. Tap it and you walk over to answer.',
+    promo: 'A client stops at the notice board and a ? appears. Tap it and you walk over to answer.',
+    refer: 'A client stops at the notice board and a ? appears. Tap it and you walk over to answer.',
+    hello: 'A green Say hello bubble appears as each client arrives. Tap it and you walk over to greet them.',
+    push: 'A green Encourage bubble appears near the end of a set. Tap it before the set finishes.',
+    celebrate: 'A green Celebrate progress bubble appears when a set earns a heavier weight. Tap it.',
+    bye: 'Finished clients pause at the exit with a green Say goodbye bubble. Tap them before they leave.',
+    setup: 'A navy Set up bubble means the client is waiting for you. Tap it.',
+    coach: 'An orange bubble names the fault. Tap it to fix their form before the set ends.',
+    app: 'A navy bubble with a phone icon names the problem. Tap it.',
+    key: 'A navy Lost locker key bubble keeps them at the machine. Tap it to help.',
+    tour: 'First visits get a green Show them around bubble when they check in. Tap it.',
+    rebook: 'At the exit a green Book next session bubble appears before they go. Tap it.',
+    desk: 'A navy bubble at the desk names the problem. Tap it.',
+    feel: 'A green Check how they feel bubble appears as clinical clients start. Tap it.',
+    bp: 'A navy BP check bubble holds a client at their first machine. Tap it.',
+    review: 'Finished clients get a green Review progress bubble at the exit. Tap it.',
+    symptoms: 'Between machines, referral clients get a green Check on symptoms bubble. Tap it.',
+    letest: 'A navy LE strength test bubble holds a referral client at their first machine. Tap it.',
+    handover: 'At the exit, referral clients get a green Hand over to the ES bubble. Tap it.',
+    health: 'A navy Health check bubble holds a client at reception at the start of their session. Tap it to go and see them.',
+    progress: 'Finished clients get a green Discuss progress bubble at the exit. Tap it.'
+  };
+  const SEE_YOU = ['See you Thursday', 'See you next week', 'Enjoy your day', 'Great session'];
+  const FAULTS = ['Too fast', 'Bouncing', 'Breathe out', 'Jerky', 'Short range'];
+  // Client faces: Kieser marketing photos, plus Margaret from the EP deep dive (her face changes with your answer).
+  // room: which changing room each character uses (0 Male, 1 All gender, 2 Female).
+  const CAST = [{ n: 'Margaret', f: 'margaret-03', m: 1, room: 2 }, { n: 'Frank', f: 'frank', room: 0 }, { n: 'Helen', f: 'helen', room: 2 }, { n: 'Mia', f: 'mia', room: 2 },
+    { n: 'Lena', f: 'lena', room: 1 }, { n: 'Dave', f: 'dave', room: 0 }, { n: 'Sofia', f: 'sofia', room: 2 }, { n: 'Tom', f: 'tom', room: 0 }, { n: 'Joan', f: 'joan', room: 1 }];
+  const NAMES = ['Maya','Tom','Priya','Jack','Mei','Sam','Lena','Omar','Grace','Ravi','Zoe','Ben','Aroha','Luca','Nina','Hamish','Ivy','Kenji','Ruby','Dev','Ella','Finn','Ana','Theo','Leila','Paddy','Sione','Harriet','Wen','Marco'];
+  const LEVELS = [
+    { name: 'Monday opening', start: [6, 30], machines: ['B1','B6','D6','C7'], clients: 5, steps: [2, 2], interval: 9, mix: { regular: 1 },
+      note: 'A quiet start: five regulars with two machines each. Greet them, set up a machine when asked, and see them off.' },
+    { name: 'Tuesday early crowd', start: [7, 0], machines: ['B1','B5','B6','D6','C3','C7'], clients: 7, steps: [2, 2], interval: 14, mix: { regular: 3, first: 1 },
+      note: 'First visits arrive today. They need more setup and more form checks, but they are patient. Watch for the moment to encourage.' },
+    { name: 'Wednesday lunch rush', start: [12, 0], machines: ['B1','B5','B6','D6','D7','E3','C3','C7'], clients: 10, steps: [2, 3], interval: 12, mix: { regular: 2, lunch: 3, first: 1 },
+      note: 'Lunch-break clients are short on time. Anything that holds them up frustrates them quickly, and they tip well when it goes smoothly.' },
+    { name: 'Thursday after work', start: [17, 30], machines: ['B1','B5','B7','A1','B6','D6','D7','E3','C3','C7'], clients: 13, steps: [3, 3], interval: 10, mix: { regular: 3, lunch: 1, first: 1, rehab: 2 },
+      note: 'Physio referrals train slowly and need careful setup. Three machines on every program.' },
+    { name: 'Friday back clinic', start: [9, 0], machines: ['F3.1','F1.1','A1','A3','A4','B6','C1','C5','C7','B1'], clients: 15, steps: [3, 3], interval: 9.5, mix: { regular: 2, first: 1, rehab: 4 },
+      note: 'Lumbar Extension, Trunk Rotation and the hips. The physio book is full of back referrals, and they need careful setup.' },
+    { name: 'Saturday full house', start: [8, 0], machines: ['B1','B5','B7','B6','B6','D6','D6','D7','E3','E1','C3','C7'], clients: 18, steps: [3, 4], interval: 8.5, mix: { regular: 3, lunch: 2, first: 2, rehab: 2 },
+      note: 'Two Leg Presses and two Chest Presses, and the whole member base turns up.' },
+    { name: 'Monday, the whole floor', start: [16, 0], machines: ['B1','B5','B6','B6','D5','D6','D7','E2','E3','C1','C3','C7','F3.1','F1.1','A1','H1'], clients: 22, steps: [3, 4], interval: 7.5, mix: { regular: 4, lunch: 2, first: 2, rehab: 2 },
+      note: 'Sixteen machines, every client type and the busiest hours of the week. Every moment is in play. Keep your eyes up.' }
+  ];
+  // Like Tetris: an easy first win, then each shift adds new moments and gets a little faster and tighter.
+  const PER_SET = { setup: 6, coach: 9, push: 19, celebrate: 9, app: 5, symptoms: 6 };
+  const PER_CLIENT = { event: 5, promo: 5, refer: 5, hello: 25, bye: 24, key: 4, tour: 8, rebook: 22, desk: 8, bp: 6, letest: 6, feel: 12, review: 20, handover: 10, health: 10, progress: 20 };
+  function tune(L, i, moments) {
+    L.moments = moments;
+    L.press = .75 + i * .12;
+    L.helloW = 18 - i * 1.5; L.byeW = 11 - i * .7; L.celebW = 12 - i * .8; L.pushStart = .5 + i * .025;
+    const avg = (L.steps[0] + L.steps[1]) / 2;
+    const perSet = 50 + moments.reduce((n, k) => n + (PER_SET[k] || 0), 0);
+    const perClient = 40 + moments.reduce((n, k) => n + (PER_CLIENT[k] || 0), 0);
+    const est = L.clients * (avg * perSet + perClient);
+    L.goal = Math.round(est * (.5 + i * .025) / 50) * 50;
+    L.expert = Math.round(est * (.8 + i * .015) / 50) * 50;
+  }
+  function applyRole(key) {
+    ROLE = ROLES[key] || ROLES.es; OPPS = ROLE.opps; NEEDS = ROLE.needs;
+    LEVELS.forEach((L, i) => { L.newMoments = ROLE.unlock[i] || []; tune(L, i, ROLE.unlock.slice(0, i + 1).flat()); });
+  }
+  const unlockedAt = k => ROLE.unlock.findIndex(u => u.includes(k));
+
+  const QMAX = 3;
+  // Stage geometry: a wide floor plan on desktop, a tall one on phones so the text stays readable.
+  let FORCE_PORTRAIT = null, FORCE_W = null;
+  // Height left for the floor below the scoreboard.
+  const isShort = () => { const h = document.documentElement.clientHeight || window.innerHeight; return h <= 600 && (document.documentElement.clientWidth || window.innerWidth) > h; };
+  const baseH = () => isShort() ? 440 : 600;
+  const idealW = () => Math.round(Math.max(960, Math.min(2000, baseH() * roomW() / availH())));
+  // The space the floor can use: the slot under the scoreboard, measured directly (no guessing from the screen size,
+  // which some app viewers report differently from what is shown).
+  const slotEl = $('slot');
+  const availH = () => Math.max(200, slotEl.clientHeight - 1);
+  let BOARD = { x: 0, y: 0 };
+  // The width the floor can use: the page width less its side padding (which is smaller on phones turned sideways).
+  const roomW = () => Math.max(300, slotEl.clientWidth);
+  let W, H, QX, QY0, QDY, DESK, DESKTOP, CHANGE, DOOR, HOME, EXITS, FLOOR, MACH, PORTRAIT = false;
+  function setGeo(nMachines) {
+    PORTRAIT = false; // always the landscape floor: more room for the floor and the board
+    if (PORTRAIT) {
+      const rows = Math.ceil(nMachines / 2);
+      W = 420; H = Math.max(720, 40 + rows * 142);
+      QX = 34; QY0 = 210; QDY = 62; DESKTOP = H - 250; DESK = { x: 100, y: H - 220 };
+      CHANGE = { x: 8, y: 12, w: 134, h: 140, spots: [{ x: 36, y: 122 }, { x: 75, y: 122 }, { x: 114, y: 122 }] };
+      DOOR = { x: 110, y: H + 40 }; HOME = { x: 150, y: H / 2 };
+      EXITS = [{ x: 30, y: H - 80 }, { x: 75, y: H - 80 }, { x: 120, y: H - 80 }];
+      FLOOR = { x0: 150, x1: 416, y0: 24, y1: H - 12, cols: () => 2 };
+      MACH = { hw: 60, top: 60, seat: [-14, -24], stand: [40, 60] };
+    } else {
+      // Laptops: the floor widens to the screen's shape (up to 1280), so a 16:9 window has no empty sides.
+      // Phones turned sideways: a shorter floor, so everything on it is drawn bigger.
+      const short = !FORCE_W && isShort();
+      W = FORCE_W || idealW();
+      const cols = n => Math.max(2, Math.min(5, Math.ceil(n / 2))); // two rows across where possible: 4 = 2x2, 6 = 3x2, 8 = 4x2, 10 = 5x2
+      // Up to three rows fit the usual floor; a bigger floor grows taller rather than cramming machines.
+      H = Math.max(short ? 440 : 600, 50 + Math.ceil(nMachines / cols(nMachines)) * 178);
+      if (short) { QX = 60; QY0 = 200; QDY = 40; DESKTOP = H - 150; DESK = { x: 140, y: H - 117 }; }
+      else { QX = 106; QY0 = 232; QDY = 56; DESKTOP = H - 196; DESK = { x: 140, y: H - 163 }; }
+      CHANGE = { x: 16, y: 16, w: 182, h: 160, spots: [{ x: 50, y: 130 }, { x: 107, y: 130 }, { x: 164, y: 130 }] };
+      DOOR = { x: 160, y: H + 40 }; HOME = { x: 230, y: H / 2 };
+      EXITS = [{ x: 58, y: H - 50 }, { x: 106, y: H - 50 }, { x: 154, y: H - 50 }];
+      FLOOR = { x0: 262, x1: W - 10, y0: 40, y1: H - 28, cols };
+      MACH = { hw: 72, top: 70, seat: [-18, -26], stand: [52, 68] };
+    }
+    stage.classList.toggle('portrait', PORTRAIT);
+    $('desk').style.top = DESKTOP + 'px';
+    $('door').style.left = (DOOR.x - 48) + 'px';
+
+    Object.assign($('changing').style, { left: CHANGE.x + 'px', top: CHANGE.y + 'px', width: CHANGE.w + 'px', height: CHANGE.h + 'px' });
+    stage.style.width = W + 'px'; stage.style.height = H + 'px';
+    $('spots').innerHTML = '';
+    for (let i = 0; i < QMAX; i++) {
+      const d = document.createElement('div'); d.className = 'spot';
+      d.style.left = QX + 'px'; d.style.top = (QY0 + i * QDY) + 'px';
+      $('spots').appendChild(d);
+    }
+    fit();
+  }
+  const SPEED_I = 310, SPEED_C = 150;
+  // Patience only drains while a client needs you (or waits a while for a free machine).
+  const RATE = { queue: .03, needSetup: .16, needApp: .14, needKey: .16, waitNext: 0, alert: .22 };
+  const HELLO_WINDOW = 14, BYE_WINDOW = 8;
+
+  // Saved progress lives only in this browser.
+  const KEY = 'floor-shift-v2';
+  let save = { unlocked: 1, best: {}, stars: {}, tips: true, seen: {}, focus: null, role: 'es', conf: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && typeof s === 'object') save = Object.assign(save, s);
+    else {
+      // The back clinic was added as shift 5, so carry v1 progress across with Saturday moved to shift 6.
+      const o = JSON.parse(localStorage.getItem('floor-shift-v1'));
+      if (o && typeof o === 'object') {
+        const at = i => (i >= 4 ? i + 1 : i);
+        save.unlocked = Math.max(1, o.unlocked >= 5 ? 6 : o.unlocked || 1);
+        for (const k in o.best || {}) save.best[at(+k)] = o.best[k];
+      }
+    }
+  } catch (e) {}
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+  applyRole(save.role);
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const weighted = mix => { let tot = 0; for (const k in mix) tot += mix[k]; let r = Math.random() * tot; for (const k in mix) { r -= mix[k]; if (r <= 0) return k; } return Object.keys(mix)[0]; };
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  // Scaling
+  const fit = () => {
+    if (!W) return;
+    // Phones scroll; laptops fit the whole floor on screen, centred.
+    const full = roomW();
+    let s = Math.min(full / W, availH() / H);
+    const apply = () => {
+      stage.style.transform = `scale(${s})`;
+      stage.style.left = '0px';
+      wrap.style.width = Math.floor(W * s) + 'px';
+      wrap.style.height = Math.floor(H * s) + 'px';
+    };
+    apply();
+    // Whatever still spills past the window (spacing under the floor), take it off the floor's size.
+    const over = document.documentElement.scrollHeight - window.innerHeight;
+    if (over > 0) { s = Math.max(.2, s * (H * s - over - 1) / (H * s)); apply(); }
+  };
+  new ResizeObserver(fit).observe(wrap);
+  // The scoreboard can change height (a font loading, turning the phone): refit the floor below it.
+  new ResizeObserver(() => { fit(); refitLayout(); }).observe(document.querySelector('.hud'));
+  if (document.fonts) document.fonts.ready.then(() => { fit(); refitLayout(); });
+  // Before the first client walks in, re-lay the floor if the scoreboard settled at a different height,
+  // so the floor fills the screen width (matters most on phones turned sideways).
+  // When the screen changes shape (a phone turned sideways mid-round, a window resized), the floor is
+  // re-laid at the new width so it fills the screen: machines move, and everyone on the floor moves with them.
+  function refitLayout() {
+    if (!G || !G.L || !G.machines || G.over || FORCE_W || PORTRAIT || G.follow) return;
+    const n = G.machines.length, wantH = Math.max(baseH(), 50 + Math.ceil(n / FLOOR.cols(n)) * 178);
+    if (Math.abs(idealW() - W) <= 24 && wantH === H) return;
+    if (!G.clients.length && G.t <= .4) { G.machines = buildMachines(G.L.machines); fit(); return; }
+    const x0 = FLOOR.x0, oldSpan = FLOOR.x1 - x0, oldH = H;
+    const oldSeats = G.machines.map(m => ({ x: m.seat.x, y: m.seat.y }));
+    setGeo(n);
+    const span = FLOOR.x1 - x0, mapX = x => x <= x0 ? x : x0 + (x - x0) * span / oldSpan, mapY = y => y * H / oldH;
+    const cols = FLOOR.cols(n), rows = Math.ceil(n / cols), cw = span / cols, rh = (FLOOR.y1 - FLOOR.y0) / rows;
+    const k = Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
+    G.machines.forEach((m, i) => {
+      const cx = x0 + cw * (i % cols + .5), cy = FLOOR.y0 + rh * (Math.floor(i / cols) + .5);
+      m.cx = cx; m.cy = cy;
+      m.el.style.left = (cx - MACH.hw * k) + 'px'; m.el.style.top = (cy - MACH.top * k) + 'px';
+      m.el.style.transform = k !== 1 ? `scale(${k.toFixed(3)})` : '';
+      m.seat = { x: cx + MACH.seat[0] * k, y: cy + MACH.seat[1] * k }; m.stand = { x: cx + MACH.stand[0] * k, y: cy + MACH.stand[1] * k };
+    });
+    BOARD = { x: Math.round(x0 + cw), y: BOARD.y };
+    $('board').style.left = (BOARD.x - 60) + 'px';
+    for (const c of G.clients) {
+      const i = c.machine ? G.machines.indexOf(c.machine) : -1;
+      if (i >= 0 && Math.hypot(c.x - oldSeats[i].x, c.y - oldSeats[i].y) < 3) { c.x = c.machine.seat.x; c.y = c.machine.seat.y; }
+      else { c.x = mapX(c.x); c.y = mapY(c.y); }
+      if (c.walk) {
+        if (c.state === 'toMachine' && c.machine) { c.walk.x = c.machine.seat.x; c.walk.y = c.machine.seat.y; }
+        else { c.walk.x = mapX(c.walk.x); c.walk.y = mapY(c.walk.y); }
+      }
+    }
+    if (G.queue && G.queue.length) layoutQueue();
+    for (const s of (G.staff || [ME])) { s.x = mapX(s.x); s.y = mapY(s.y); }
+    fit();
+  }
+  window.addEventListener('resize', () => { fit(); refitLayout(); });
+
+  // Sound
+  let actx = null, soundOn = true;
+  const tones = { tap: [660, .05], seat: [520, .08], done: [880, .09], alert: [330, .16], cash: [990, .12], bad: [180, .25], chain: [1180, .08] };
+  function sfx(k) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const [f, d] = tones[k] || tones.tap;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = k === 'bad' || k === 'alert' ? 'triangle' : 'sine';
+      o.frequency.value = f; g.gain.value = .07;
+      g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+      if (k === 'cash') setTimeout(() => sfx('chain'), 90);
+    } catch (e) {}
+  }
+  $('soundBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    $('soundBtn').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off');
+    $('soundBtn').style.opacity = soundOn ? 1 : .45;
+  });
+
+  // Floating messages stack upward instead of landing on top of each other.
+  let recentFx = [];
+  function fx(x, y, text, cls = 'pts', sub = '') {
+    if (cls === 'coin' || cls === 'puff') {
+      if (G && G.team && G.team.host) { const f = G.team.fx; f.push([++G.team.fxn, Math.round(x), Math.round(y), text, cls]); if (f.length > 6) f.shift(); }
+      if (cls === 'puff') { const d = document.createElement('div'); d.className = 'puff'; d.style.left = x + 'px'; d.style.top = y + 'px'; fxLayer.appendChild(d); setTimeout(() => d.remove(), 950); return; }
+      const sr = stage.getBoundingClientRect(), sc = sr.width / W, tr = ($('twall') || $('score')).getBoundingClientRect();
+      const coin = document.createElement('div'); coin.className = 'coin'; document.body.appendChild(coin);
+      const x0 = sr.left + x * sc, y0 = sr.top + y * sc, x1 = tr.left + tr.width / 2, y1 = tr.top + 2;
+      const anim = coin.animate([
+        { transform: `translate(${x0}px, ${y0}px) scale(.4)`, opacity: 0 },
+        { transform: `translate(${x0}px, ${y0 - 40}px) scale(1.15)`, opacity: 1, offset: .2 },
+        { transform: `translate(${x1}px, ${y1 - 14}px) scale(.75)`, opacity: 1, offset: .82 },
+        { transform: `translate(${x1}px, ${y1 + 12}px) scale(.5)`, opacity: 0 }], { duration: 1000, easing: 'cubic-bezier(.5,0,.3,1)' });
+      coin.style.left = '0px'; coin.style.top = '0px';
+      anim.onfinish = () => { coin.remove(); const el = $('score'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+      return;
+    }
+    if (G && G.team && G.team.host) { const f = G.team.fx; f.push([++G.team.fxn, Math.round(x), Math.round(y), text, cls]); if (f.length > 6) f.shift(); }
+    const d = document.createElement('div');
+    d.className = 'fx ' + cls; d.textContent = text;
+    if (sub) { const sm = document.createElement('small'); sm.textContent = sub; d.appendChild(sm); }
+    const now = performance.now();
+    recentFx = recentFx.filter(f => now - f.t < 900);
+    x = Math.max(70, Math.min(W - 70, x)); y = Math.max(24, y);
+    while (recentFx.some(f => Math.abs(f.x - x) < 120 && Math.abs(f.y - y) < 34)) y -= 36;
+    recentFx.push({ x, y, t: now });
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    fxLayer.appendChild(d); setTimeout(() => d.remove(), 1700);
+  }
+
+  // ---------- Level state ----------
+  let G = null, WARM = null;
+  const CREATOR = location.hash === '#creator';
+  const SOLO = location.hash === '#solo' || (!location.hash && window.PUBLIC_SOLO);
+  if (SOLO) window.NO_TEAM = true;
+  const ME = { x: 0, y: 0, tasks: [], act: null, el: null };
+  let I = ME;
+  const SHORT = { ca: 'CA', es: 'ES', ep: 'EP', physio: 'Physio' };
+  const canDo = (role, k) => k === 'chat' || k === 'answer' || ROLES[role].opps.includes(k) || ROLES[role].needs.includes(k);
+
+  function buildMachines(codes) {
+    mLayer.innerHTML = '';
+    setGeo(codes.length);
+    const n = codes.length, cols = FLOOR.cols(n), rows = Math.ceil(n / cols);
+    const { x0, x1, y0, y1 } = FLOOR, cw = (x1 - x0) / cols, rh = (y1 - y0) / rows;
+    // The notice board hangs on the top wall, in the gap between the first two columns of machines.
+    const bw = PORTRAIT ? 85 : 120;
+    BOARD = { x: Math.round(x0 + cw), y: PORTRAIT ? 72 : 102 };
+    Object.assign($('board').style, { left: (BOARD.x - bw / 2) + 'px', top: (PORTRAIT ? 4 : 6) + 'px' });
+    // Machines grow to use the space a small floor has (never smaller than normal).
+    const k = PORTRAIT ? 1 : Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
+    return codes.map((code, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const cx = x0 + cw * (col + .5), cy = y0 + rh * (row + .5);
+      const el = document.createElement('div');
+      el.className = 'machine';
+      el.style.left = (cx - MACH.hw * k) + 'px'; el.style.top = (cy - MACH.top * k) + 'px';
+      if (k !== 1) el.style.transform = `scale(${k.toFixed(3)})`;
+      el.innerHTML = `<div class="photo"><img src="${MIMG(code)}" alt="${code} ${MACHINES[code]}" draggable="false"><span class="badge"></span></div><div class="plate"><b>${code}</b><span>${MACHINES[code]}</span></div>`;
+      const m = { id: i, code, cx, cy, client: null, el, badge: el.querySelector('.badge'), seat: { x: cx + MACH.seat[0] * k, y: cy + MACH.seat[1] * k }, stand: { x: cx + MACH.stand[0] * k, y: cy + MACH.stand[1] * k }, k: '' };
+      el.addEventListener('pointerdown', e => { e.stopPropagation(); onMachine(m); });
+      mLayer.appendChild(el);
+      return m;
+    });
+  }
+
+  function startLevel(li, over) {
+    const L = over ? over.L : LEVELS[li];
+    closeChips(); I = ME; if (!(over && over.round === 3)) { FORCE_PORTRAIT = null; FORCE_W = null; aLayer.classList.remove('net'); }
+    aLayer.innerHTML = ''; fxLayer.innerHTML = '';
+    const times = []; let t = .6;
+    // Arrivals start gently and quicken through the shift.
+    for (let i = 0; i < L.clients; i++) { times.push(t); t += L.interval * (1.3 - .55 * i / Math.max(1, L.clients - 1)) * rand(.85, 1.15); }
+    G = { li, L, t: 0, score: 0, machines: buildMachines(L.machines), clients: [], queue: [], times, spawned: 0, cid: 0,
+          selected: null, chain: { kind: null, n: 0 }, walkouts: 0, served: 0, paused: false, over: false, exits: [null, null, null], names: shuffle(NAMES.slice()), cast: shuffle(CAST.slice()), mom: {}, ratings: [], tipQ: [], conf: over ? over.round : 0,
+          quiz: { n: 0, right: 0, max: over ? (over.round === 1 ? 2 : 3) : 2 + li, missed: [], used: [] }, qQ: [] };
+    G.has = k => L.moments.includes(k);
+    I.x = HOME.x; I.y = HOME.y; I.tasks = []; I.act = null;
+    I.el = document.createElement('div');
+    I.el.className = 'actor inst';
+    requestAnimationFrame(() => requestAnimationFrame(() => refitLayout()));
+    I.el.innerHTML = `<div class="act"><i></i></div><div class="token" title="You" style="background-image:url('img/role/${ROLES[save.role] ? save.role : 'es'}.png')"></div>`;
+    aLayer.appendChild(I.el);
+    $('shiftName').textContent = `${G.conf ? (G.conf === 1 ? 'Warm-up' : 'The rush') : L.name} · ${ROLE.name}`;
+    $('targets').textContent = `Goal ${L.goal} · Expert ${L.expert}`;
+    $('goalMark').style.left = (L.goal / L.expert * 100) + '%';
+    hideOverlay();
+    last = performance.now();
+  }
+
+  // ---------- Clients ----------
+  function spawnClient() {
+    const mix = Object.assign({}, G.L.mix);
+    for (const k in ROLE.boost) mix[k] = (mix[k] || 0) + ROLE.boost[k];
+    const L = G.L, type = weighted(mix), T = TYPES[type];
+    const uniq = [...new Set(L.machines)];
+    const len = Math.min(uniq.length, L.steps[0] + Math.floor(Math.random() * (L.steps[1] - L.steps[0] + 1)));
+    const prog = shuffle(uniq.slice()).slice(0, len);
+    const who = G.cast[(G.cid) % G.cast.length];
+    const c = { id: ++G.cid, name: who.n, face: who.f, margaret: !!who.m, room: who.room, type, T, prog, step: 0, state: 'entering', pat: 5, x: DOOR.x, y: DOOR.y, walk: null, life: pick(LIFE),
+                machine: null, trainT: 0, trainDur: 1, tutEnd: 90, alertAt: null, alert: null, coaching: false, sloppy: false, k: '',
+                helloOpen: G.L.moments.includes('hello'), helloT: G.L.helloW, greeting: false, keyChecked: false, exit: -1, mo: {}, mt: {}, timed: {}, doing: null };
+    const el = document.createElement('div');
+    el.className = 'actor client t-' + type;
+    el.innerHTML = `<div class="ring"></div><div class="token" style="background-image:url('img/face/${c.face}.jpg')"></div><i class="lock"></i><div class="pips">${'<i></i>'.repeat(5)}</div><div class="bubble"></div><span class="badge"></span>`;
+    el.addEventListener('pointerdown', e => { e.stopPropagation(); onClient(c); });
+    c.el = el; c.ring = el.querySelector('.ring'); c.bub = el.querySelector('.bubble'); c.pips = [...el.querySelectorAll('.pips i')]; c.badge = el.querySelector('.badge'); c.bk = '';
+    aLayer.appendChild(el);
+    G.clients.push(c);
+    if (c.helloOpen) offer(c, 'hello');
+    // Check in at the desk, then head for a free machine on their program.
+    c.walk = { x: DESK.x + (Math.random() * 12 - 4), y: DESK.y + (Math.random() * 24 - 12), cb: () => {
+      if (c.state !== 'entering') return;
+      c.state = 'checkin'; c.waitT = 1.2; c.padlock = true;
+      if (type === 'first') offerTimed(c, 'tour', G.L.helloW);
+      if (G.has('desk') && Math.random() < { regular: .2, lunch: .25, first: .4, rehab: .3 }[type]) {
+        c.state = 'needDesk'; c.deskIssue = pick(DESK_ISSUES); offer(c, 'desk');
+      }
+    } };
+  }
+
+  function offerTimed(c, k, dur) {
+    if (!G.has(k) || c.timed[k] != null) return;
+    c.timed[k] = dur; (c.timedMax = c.timedMax || {})[k] = dur; offer(c, k);
+  }
+  const clinical = c => c.type === 'first' || c.type === 'rehab';
+
+  // On reaching a machine: any checks before training, then setup or straight into the set.
+  function afterSeat(c) {
+    if (c.step === 0 && G.has('bp') && clinical(c) && !c.bpDone) { c.state = 'needBP'; offer(c, 'bp'); return; }
+    if (c.step === 0 && G.has('letest') && c.type === 'rehab' && !c.leDone) { c.state = 'needLE'; offer(c, 'letest'); return; }
+    if (G.has('setup') && Math.random() < c.T.needSetup) { c.state = 'needSetup'; c.setupItem = pick(SETUP[c.machine.code] || [['']])[0]; offer(c, 'setup'); }
+    else beginSet(c);
+  }
+
+  // Clients choose their own next machine: the nearest free one still on their program, or they wait.
+  function findMachine(c) {
+    const left = remaining(c);
+    let best = null, bd = Infinity;
+    for (const m of G.machines) {
+      if (m.client || !left.includes(m.code)) continue;
+      const d = Math.hypot(m.seat.x - c.x, m.seat.y - c.y);
+      if (d < bd) { bd = d; best = m; }
+    }
+    if (best) { sendTo(c, best); return true; }
+    if (c.machine) { c.machine.client = null; c.machine = null; }
+    if (!G.queue.includes(c)) { G.queue.push(c); c.state = 'waiting'; layoutQueue(); }
+    return false;
+  }
+
+  function layoutQueue() {
+    G.queue.forEach((c, i) => {
+      const y = QY0 + Math.min(i, QMAX - 1) * QDY + Math.max(0, i - QMAX + 1) * 12;
+      if (!c.walk || c.walk.y !== y) c.walk = { x: QX, y, cb: null };
+    });
+  }
+  function leaveQueue(c) {
+    const i = G.queue.indexOf(c);
+    if (i >= 0) { G.queue.splice(i, 1); layoutQueue(); }
+  }
+
+  // Tally each moment as it is offered to a client and as you take it.
+  function offer(c, k) {
+    c.mo[k] = (c.mo[k] || 0) + 1; (G.mom[k] = G.mom[k] || { o: 0, t: 0 }).o++;
+    // KGC 27: the moments are explained on a slide before the game, so no tip cards in any round.
+    if (!G.conf && save.tips && WHY[k] && !save.seen[k] && !G.tipQ.includes(k)) G.tipQ.push(k);
+  }
+  function take(c, k) {
+    c.mt[k] = (c.mt[k] || 0) + 1; (G.mom[k] = G.mom[k] || { o: 0, t: 0 }).t++;
+    // A SIMI taken in KGC 27 is a deposit into the trust account.
+    if (G.conf && (OPPS.includes(k) || k === 'chat')) { G.dep = (G.dep || 0) + 1; fx(c.x, c.y - 30, '', 'coin'); }
+  }
+  // The trust wall: each SIMI taken lays a brick, bottom row first, against a round's likely number of SIMIs.
+  let lastScoreH = '';
+  const wallCap = () => { const L = G.L, n = (L.moments || []).filter(k => OPPS.includes(k)).length; return Math.max(6, Math.round(L.clients * Math.max(1.5, n * .7))); };
+  // Five courses in running bond: 4 whole bricks, then half + 3 whole + half, and so on. 22 bricks.
+  const BRICKS = (() => {
+    const out = [], bw = 11, g = 1.2, rh = 6.4, pitch = 7.6;
+    for (let r = 0; r < 5; r++) {
+      const y = 40 - rh - r * pitch;
+      const ws = r % 2 ? [5, bw, bw, bw, 5] : [bw, bw, bw, bw];
+      let x = 1;
+      ws.forEach(w => { out.push([x, y, w, rh]); x += w + g; });
+    }
+    return out;
+  })();
+  let lastLaid = 0;
+  function wallHTML(n) {
+    const laid = n ? Math.max(1, Math.round(Math.min(1, n / wallCap()) * BRICKS.length)) : 0;
+    const nb = laid > lastLaid ? laid - 1 : -1; lastLaid = laid;
+    return `<small>Trust</small><svg class="twall" id="twall" viewBox="0 0 50 42" aria-hidden="true">
+      <defs><linearGradient id="brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8EE8E"/><stop offset=".45" stop-color="#A9E154"/><stop offset="1" stop-color="#7FB83A"/></linearGradient></defs>
+      ${BRICKS.map(([x, y, w, h], i) => `<rect class="bk${i < laid ? ' on' : ''}${i === nb ? ' nb' : ''}" x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="1.2"/>`).join('')}
+    </svg><b>${n}</b>`;
+  }
+  const slipped = (c, k) => { if (G.conf) fx(c.x, c.y - 30, '', 'puff'); noteMissed(c, k); };
+  // Who missed out on what, for the debrief's "Missed moments".
+  function noteMissed(c, k, text) {
+    if (!k || !MOMENT[k]) return;
+    (G.missed = G.missed || []).push({ name: c.name, face: c.face, what: text || MOMENT[k] });
+  }
+  const count = (o, keys) => keys.reduce((n, k) => n + (o[k] || 0), 0);
+
+  // A client's experience: the share of their moments you took, from 1 to 5.
+  function rateClient(c) {
+    if (c.rated) return;
+    c.rated = true;
+    const all = OPPS.concat(NEEDS, ['answer', 'chat']), o = count(c.mo, all);
+    const done = k => QUAL_KINDS.includes(k) && c.mw ? Math.min(c.mt[k] || 0, c.mw[k] || 0) : (c.mt[k] || 0);
+    const t = all.reduce((n, k) => n + done(k), 0);
+    const stars = c.angry ? 1 : Math.max(1, Math.min(5, Math.round(1 + 4 * (o ? t / o : 1))));
+    const good = all.filter(k => c.mt[k]), bad = stars === 5 ? [] : all.filter(k => c.mo[k] && !c.mt[k]);
+    const g = good.length ? SAID_GOOD[pick(good.filter(k => OPPS.includes(k)).concat(good).slice(0, 2))] : '';
+    const b = bad.length ? SAID_BAD[pick(bad.filter(k => OPPS.includes(k)).concat(bad).slice(0, 2))] : '';
+    const said = c.angry ? 'I waited too long, so I left.' : g && b ? `${g}, but ${b.startsWith('I ') ? b : b.charAt(0).toLowerCase() + b.slice(1)}.` : g ? `${g}. Great visit.` : b ? `${b}.` : 'A quiet session.';
+    const so = count(c.mo, OPPS), st = OPPS.reduce((n, k) => n + done(k), 0), no = count(c.mo, NEEDS), nt = count(c.mt, NEEDS);
+    G.ratings.push({ name: c.name, type: c.T.label, stars, said, angry: !!c.angry, drift: !c.angry && so > 0 && st / so < .5, needsMet: nt >= no });
+  }
+
+  function step(e, tgt, speed, dt) {
+    const dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx, dy), s = speed * dt;
+    if (d <= s) { e.x = tgt.x; e.y = tgt.y; return true; }
+    e.x += dx / d * s; e.y += dy / d * s; return false;
+  }
+
+  function updClient(c, dt) {
+    if (c.walk && step(c, c.walk, SPEED_C * (c.type === 'rehab' ? .8 : 1), dt)) { const cb = c.walk.cb; c.walk = null; cb && cb(); }
+    if (c.state === 'leaving') return;
+    if (c.helloOpen && !c.greeting && (c.helloT -= dt) <= 0) { c.helloOpen = false; slipped(c, 'hello'); }
+    if (c.celebOpen && !c.celebrating && (c.celebT -= dt) <= 0) { c.celebOpen = false; slipped(c, 'celebrate'); }
+    for (const k in c.timed) if (c.doing !== k && (c.timed[k] -= dt) <= 0) { delete c.timed[k]; if (OPPS.includes(k)) slipped(c, k); }
+    if (c.state === 'goodbye' && (c.byeT -= dt) <= 0) { if (G.has('bye')) slipped(c, 'bye'); leaveFloor(c); return; }
+    let rate = 0;
+    switch (c.state) {
+      case 'checkin':
+        if ((c.waitT -= dt) <= 0) {
+          // Health check questions happen at reception, before the session starts: they wait there until you see them.
+          // Only some clients need health check questions: mostly first visits and physio referrals.
+          if (G.has('health') && !c.healthDone && Math.random() < { first: .6, rehab: .5, regular: .15, lunch: .1 }[c.type]) {
+            c.healthDone = true; c.state = 'needHealth'; offer(c, 'health');
+            G.queue.push(c); layoutQueue();
+          } else toChange(c, 'changeIn');
+        }
+        break;
+      case 'changeIn': if ((c.waitT -= dt) <= 0) findMachine(c); break;
+      case 'changeOut': if ((c.waitT -= dt) <= 0) afterChange(c); break;
+      case 'waiting': rate = RATE.queue; break;
+      case 'needSetup': rate = RATE.needSetup; break;
+      case 'needApp': rate = RATE.needApp; break;
+      case 'needKey': rate = RATE.needKey; break;
+      case 'needDesk': case 'needBP': case 'needLE': case 'needHealth': rate = RATE.needSetup; break;
+      case 'waitNext':
+        if ((c.waitT -= dt) <= 0) {
+          // Between machines, some clients stop at the notice board first.
+          const kinds = BOARD_KINDS.filter(k => G.has(k));
+          if (kinds.length && !c.boardDone && Math.random() < .3) {
+            if (c.machine) { c.machine.client = null; c.machine = null; }
+            toBoard(c, pick(kinds), () => findMachine(c));
+          } else findMachine(c);
+        }
+        break;
+      case 'atBoard': if (c.timed[c.boardK] == null && c.doing !== c.boardK) { c.state = 'boardDone'; c.boardThen(); } break;
+      case 'training':
+        c.trainT += dt;
+        if (c.alertAt != null && !c.alert && c.trainT >= c.alertAt) { c.alert = pick(FAULTS); c.alertAt = null; offer(c, 'coach'); sfx('alert'); }
+        if (c.alert && !c.coaching) rate = RATE.alert;
+        if (c.pushAt != null && !c.pushOpen && !c.alert && c.trainT >= c.pushAt) { c.pushOpen = true; c.pushAt = null; c.pushT0 = c.trainT; offer(c, 'push'); sfx('chain'); }
+        if (c.trainT >= c.trainDur && !c.coaching) {
+          if (c.alert) { c.sloppy = true; c.alert = null; }
+          if (c.pushOpen) slipped(c, 'push');
+          c.pushOpen = false; sfx('done');
+          if (G.has('app') && Math.random() < c.T.app) { c.state = 'needApp'; c.appIssue = pick(APP_ISSUES); offer(c, 'app'); }
+          else completeSet(c, 0);
+        }
+        break;
+    }
+    if (rate) {
+      c.pat -= rate * c.T.decay * G.L.press * dt;
+      if (c.pat <= 0) walkout(c);
+    }
+  }
+
+  function walkout(c) {
+    const need = { needSetup: 'setup', needKey: 'key', needApp: 'app', needDesk: 'desk', needBP: 'bp', needLE: 'letest', needHealth: 'health', waiting: '' }[c.state];
+    if (need) noteMissed(c, need, c.state === 'needApp' ? c.appIssue : c.state === 'needDesk' ? c.deskIssue : null);
+    else if (c.state === 'waiting') noteMissed(c, 'hello', 'Waited too long for a machine');
+    c.pat = 0; c.state = 'leaving'; c.angry = true;
+    G.walkouts++; G.score = Math.max(0, G.score - 25);
+    fx(c.x, c.y - 44, '−25', 'chip bad'); sfx('bad');
+    leaveQueue(c);
+    if (c.machine) { c.machine.client = null; c.machine = null; }
+    if (G.selected === c) G.selected = null;
+    G.chain = { kind: null, n: 0 };
+    rateClient(c);
+    c.walk = { x: DOOR.x, y: DOOR.y, cb: () => removeClient(c) };
+  }
+  function removeClient(c) {
+    c.el.remove();
+    const i = G.clients.indexOf(c); if (i >= 0) G.clients.splice(i, 1);
+  }
+
+  // Machines not yet done; the client can take them in any order.
+  const remaining = c => c.prog.slice(c.step);
+
+  function sendTo(c, m) {
+    const i = c.prog.indexOf(m.code, c.step);
+    [c.prog[c.step], c.prog[i]] = [c.prog[i], c.prog[c.step]];
+    if (c.machine) c.machine.client = null;
+    leaveQueue(c);
+    m.client = c; c.machine = m; c.state = 'toMachine';
+    c.walk = { x: m.seat.x, y: m.seat.y, cb: () => {
+      if (c.state !== 'toMachine') return;
+      c.padlock = false;
+      afterSeat(c);
+    } };
+  }
+
+  // ---------- Instructor ----------
+  function queueTask(m) {
+    if (I.tasks.includes(m) || (m.machine && I.tasks.includes(m.machine))) return;
+    if (I.tasks.length >= 5) return;
+    I.tasks.push(m); if (I === ME) sfx('tap');
+  }
+
+  function updInst(dt) {
+    if (I.act && I.act.kind === 'talk') return;
+    if (I.act) {
+      I.act.t += dt;
+      if (I.act.t >= I.act.dur) { const a = I.act; I.act = null; finishAction(a); }
+      return;
+    }
+    if (!I.tasks.length) return;
+    const t = I.tasks[0];
+    const isM = !!t.code, m = isM ? t : t.machine, c = isM ? t.client : t;
+    if (!isM && c.state === 'leaving') { I.tasks.shift(); return; }
+    if (step(I, standOf(t), SPEED_I, dt)) {
+      if (c && c.state === 'toMachine' && isM) return; // wait for them to sit down
+      I.tasks.shift();
+      startAction(m, c);
+    }
+  }
+
+  // Where you stand to help: beside the machine, or beside the client at reception or the exit.
+  function standOf(t) {
+    if (t.code) return t.stand;
+    if (t.machine && t.state !== 'toMachine') return t.machine.stand;
+    return { x: t.x + 40, y: t.y + (t.exit >= 0 ? -40 : 34) };
+  }
+
+  function jobsOf(c) {
+    const J = [];
+    if (!c) return J;
+    if (c.state === 'needSetup') J.push(['setup', c.T.setup]);
+    if (c.state === 'needHealth') J.push(['health', 1.4]);
+    if (c.state === 'needBP') J.push(['bp', 1.4]);
+    if (c.state === 'needLE') J.push(['letest', 1.6]);
+    if (c.state === 'needDesk') J.push(['desk', 1.3]);
+    if (c.state === 'training' && c.alert && !c.coaching) J.push(['coach', .8]);
+    if (c.state === 'training' && c.pushOpen && !c.coaching) J.push(['push', .6]);
+    if (c.state === 'needApp') J.push(['app', 1.2]);
+    if (c.state === 'needKey') J.push(['key', 1.6]);
+    if (c.helloOpen && !c.greeting) J.push(['hello', .5]);
+    for (const k of OPPS) if (c.timed[k] != null && c.doing !== k) J.push([k, .8]);
+    // Goodbye waits until any booking or review with this client is finished.
+    if (c.state === 'goodbye' && G.has('bye') && !c.doing) J.push(['bye', .5]);
+    if (c.celebOpen && !c.celebrating) J.push(['celebrate', .6]);
+    return J;
+  }
+  function jobFor(c) {
+    for (const j of jobsOf(c)) if (!G.team || canDo(I.role, j[0])) return j;
+    return null;
+  }
+
+  function startAction(m, c) {
+    const job = jobFor(c);
+    if (!job) return;
+    const [kind, dur] = job;
+    if (kind === 'setup') c.state = 'setup';
+    else if (kind === 'coach' || kind === 'push') c.coaching = true;
+    else if (kind === 'app') c.state = 'appHelp';
+    else if (kind === 'key') c.state = 'keySearch';
+    else if (kind === 'bye') c.state = 'byeing';
+    else if (kind === 'hello') c.greeting = true;
+    else if (kind === 'celebrate') c.celebrating = true;
+    else if (kind === 'bp') c.state = 'bpCheck';
+    else if (kind === 'health') c.state = 'healthCheck';
+    else if (kind === 'letest') c.state = 'leTest';
+    else if (kind === 'desk') c.state = 'deskHelp';
+    else if (TIMED.includes(kind)) c.doing = kind;
+    I.act = { kind, dur, t: 0, c, m };
+  }
+
+  function finishAction(a) {
+    const { kind, c, m } = a;
+    if (c.state === 'leaving') return;
+    const bonus = 0;
+    c.pat = Math.min(5, c.pat + .5);
+    take(c, kind);
+    // Quality: specific counts in full, generic half, off the mark costs trust.
+    let q = 2;
+    if (QUAL_KINDS.includes(kind)) {
+      q = c.q && c.q[kind] != null ? c.q[kind] : 2;
+      if (c.q) delete c.q[kind];
+      (c.mw = c.mw || {})[kind] = (c.mw[kind] || 0) + q / 2;
+      G.qual = G.qual || { n: 0, top: 0 }; G.qual.n++; if (q === 2) G.qual.top++;
+      if (q === 0) c.pat = Math.max(.5, c.pat - 1.2);
+      const at = kind === 'push' && m ? [m.cx, m.cy - 100] : [c.x, c.y - 70];
+      fx(at[0], at[1], q === 2 ? 'Spot on' : q === 1 ? 'OK' : 'Missed the mark', q === 0 ? 'chip bad' : 'chip');
+    }
+    const qf = q / 2;
+
+    if (kind === 'setup') {
+      beginSet(c);
+      award(15 + bonus, m.cx, m.cy - 72, `Seat ${1 + Math.floor(Math.random() * 9)} · Pad ${1 + Math.floor(Math.random() * 6)}`);
+    } else if (kind === 'coach') {
+      c.alert = null; c.coaching = false;
+      award(20 + bonus, m.cx, m.cy - 72, 'Form fixed');
+    } else if (kind === 'push') {
+      c.pushOpen = false; c.coaching = false; c.pushed = true; c.tutEnd += 10;
+      award(Math.round(35 * qf), m.cx, m.cy - 72);
+    } else if (kind === 'app') {
+      completeSet(c, 15 + bonus, 'App sorted');
+    } else if (kind === 'key') {
+      award(20 + bonus, c.x, c.y - 44, `Key found · locker ${10 + Math.floor(Math.random() * 80)}`);
+      returnLock(c);
+    } else if (kind === 'hello') {
+      c.helloOpen = false; c.greeting = false; c.pat = Math.min(5, c.pat + .5);
+      award(Math.round(30 * qf), c.x, c.y - 44);
+    } else if (kind === 'bye') {
+      award(30 + bonus, c.x, c.y - 44, pick(SEE_YOU), 'Left feeling looked after');
+      leaveFloor(c);
+    } else if (kind === 'celebrate') {
+      c.celebOpen = false; c.celebrating = false;
+      award(Math.round(30 * qf), c.x, c.y - 44);
+    } else if (kind === 'health') {
+      award(15, c.x, c.y - 44);
+      leaveQueue(c); toChange(c, 'changeIn');
+    } else if (kind === 'bp') {
+      c.bpDone = true;
+      award(15, m.cx, m.cy - 72, `BP ${118 + Math.floor(Math.random() * 16)}/${74 + Math.floor(Math.random() * 10)}`, 'Cleared to train');
+      afterSeat(c);
+    } else if (kind === 'letest') {
+      c.leDone = true;
+      award(20, m.cx, m.cy - 72, 'LE test done', 'Strength curve recorded');
+      afterSeat(c);
+    } else if (kind === 'desk') {
+      award(15, c.x, c.y - 44, 'Sorted at the desk', c.deskIssue);
+      c.state = 'checkin'; c.waitT = .3;
+    } else if (TIMED.includes(kind)) {
+      delete c.timed[kind]; c.doing = null;
+      const said = { event: ['Booked for the education evening', ''], promo: ['Promotion explained', ''], refer: ['Referral card handed over', ''], tour: ['Shown around', 'First machine, settings explained'], rebook: ['Next session booked', 'See you on Thursday'],
+        feel: ['Feeling good today', 'Checked before they started'], review: ['Progress reviewed', 'Stronger than last month'],
+        symptoms: ['Pain is settling', 'Program stays on track'], handover: ['Handed over to the ES', 'The plan goes with them'],
+        progress: ['Progress discussed', 'Next goal agreed'] }[kind];
+      award(['rebook', 'review', 'progress'].includes(kind) ? 30 : 25, c.x, c.y - 44, said[0], said[1]);
+      if (c.state === 'goodbye') c.byeT += 2;
+    }
+    // Sometimes the client asks a question while you are with them.
+    if (G.team) {
+      if (!c.asked && (I.qn || 0) < 2) {
+        let Q = null, k = '';
+        if (kind === 'hello' && Math.random() < .4) { Q = makePersonal(c); k = 'chat'; }
+        else if (kind !== 'hello' && ROLES[I.role] && ROLES[I.role].quiz && ASK_ON.includes(kind) && Math.random() < .4) { Q = makeQuestion(c, kind); k = 'answer'; }
+        if (Q) { c.asked = true; I.qn = (I.qn || 0) + 1; offer(c, k); askTeam(I, c, Q, k); }
+      }
+    } else if (kind === 'hello' && !c.asked && G.quiz.n < G.quiz.max && Math.random() < .55) {
+      c.asked = true; G.quiz.n++; offer(c, 'chat'); G.qQ.push(Object.assign(makePersonal(c), { c, k: 'chat' }));
+    } else if (ROLE.quiz && ASK_ON.includes(kind) && !c.asked && G.quiz.n < G.quiz.max && Math.random() < .5) {
+      c.asked = true; G.quiz.n++; offer(c, 'answer'); G.qQ.push(Object.assign(makeQuestion(c, kind), { c, k: 'answer' }));
+    }
+    // Stay with this client while they still need something right now.
+    const nxt = c.state !== 'leaving' && jobFor(c);
+    if (nxt && !a.quick && !['coach', 'push', 'hello', 'bye'].includes(nxt[0])) {
+      if (!I.tasks.includes(c)) I.tasks.unshift(c);
+    }
+  }
+
+  function beginSet(c) {
+    c.state = 'training'; c.trainT = 0; c.trainDur = rand(...c.T.train) * (G.L.trainScale || 1);
+    c.tutEnd = Math.round(rand(66, 98));
+    const has = G.has;
+    c.alertAt = has('coach') && Math.random() < c.T.alert ? rand(.2, .45) * c.trainDur : null;
+    c.pushAt = has('push') && Math.random() < c.T.push ? rand(G.L.pushStart, G.L.pushStart + .08) * c.trainDur : null;
+    c.sloppy = false; c.alert = null; c.pushOpen = false; c.pushed = false;
+    if (c.step === 0 && clinical(c)) offerTimed(c, 'feel', G.L.celebW);
+  }
+
+  // A set ends either on its own (the client saves it in the app) or after you help with the app.
+  function completeSet(c, extra, prefix) {
+    const m = c.machine;
+    const pts = (c.sloppy ? 25 : 50) + extra;
+    const verdict = c.sloppy ? 'Repeat weight' : c.tutEnd >= 90 ? 'Raise weight' : 'Keep weight';
+    c.step++;
+    // A set that ends on its own adds its points quietly; a chip only when you helped (the app).
+    if (prefix) award(pts, m.cx, m.cy - 72); else G.score += pts;
+    if (verdict === 'Raise weight' && G.has('celebrate')) { c.celebCode = c.machine && c.machine.code; c.celebOpen = true; c.celebT = G.L.celebW; c.celebrating = false; offer(c, 'celebrate'); }
+    if (c.step < c.prog.length) {
+      c.state = 'waitNext'; c.waitT = 1.6;
+      if (clinical(c) && !c.symAsked) { c.symAsked = true; offerTimed(c, 'symptoms', G.L.celebW); }
+    }
+    else finish(c);
+  }
+
+  // The gold padlock: carried from reception to the changing rooms, left on the locker, and carried back out.
+  function toChange(c, st) {
+    const p = CHANGE.spots[c.room] || pick(CHANGE.spots);
+    c.state = 'walkChange';
+    c.walk = { x: p.x + (Math.random() * 16 - 8), y: p.y, cb: () => { if (c.state === 'walkChange') { if (st === 'changeIn') c.padlock = false; c.state = st; c.waitT = st === 'changeIn' ? 1.6 : 1.4; } } };
+  }
+  function afterChange(c) {
+    if (!c.keyChecked) {
+      c.keyChecked = true;
+      if (G.has('key') && Math.random() < c.T.key) { c.state = 'needKey'; offer(c, 'key'); sfx('alert'); return; }
+    }
+    // Some clients stop at the notice board with a question for the Client Advisor.
+    const kinds = BOARD_KINDS.filter(k => G.has(k));
+    if (kinds.length && !c.boardDone && Math.random() < .55) { toBoard(c, pick(kinds), () => returnLock(c)); return; }
+    returnLock(c);
+  }
+  function toBoard(c, kind, then) {
+    c.boardDone = true; c.boardThen = then; c.padlock = c.state === 'changeOut' || c.padlock; c.state = 'toBoard';
+    c.walk = { x: BOARD.x + (Math.random() * 60 - 30), y: BOARD.y + 26 + Math.random() * 10, cb: () => {
+      if (c.state !== 'toBoard') return;
+      c.state = 'atBoard'; c.boardK = kind;
+      offerTimed(c, kind, G.L.byeW + 3);
+      if (c.timed[kind] == null) then();
+    } };
+  }
+  // Belongings out of the locker: they hand the padlock back at reception, then head for the exit.
+  function returnLock(c) {
+    c.state = 'returnLock'; c.padlock = true;
+    c.walk = { x: DESK.x + (Math.random() * 12 - 4), y: DESK.y + (Math.random() * 24 - 12), cb: () => {
+      if (c.state !== 'returnLock') return;
+      c.padlock = false; goExit(c);
+    } };
+  }
+
+  function finish(c) {
+    const tip = Math.round(Math.round(c.pat) * 10 * c.T.tip);
+    G.served++;
+    if (tip && !G.conf) setTimeout(() => fx(c.x, c.y - 60, `+${tip}`, 'chip'), 350);
+    G.score += tip;
+    if (c.machine) { c.machine.client = null; c.machine = null; }
+    if (G.selected === c) G.selected = null;
+    sfx('cash');
+    toChange(c, 'changeOut');
+  }
+
+  // Finished clients pause at the exit for a moment: a chance to say goodbye.
+  function goExit(c) {
+    const slot = G.exits.indexOf(null);
+    const atExit = ['bye', 'rebook', 'review', 'handover', 'progress'].some(G.has);
+    if (slot < 0 || !atExit) { leaveFloor(c); return; }
+    G.exits[slot] = c; c.exit = slot; c.state = 'exiting';
+    c.walk = { x: EXITS[slot].x, y: EXITS[slot].y, cb: () => {
+      if (c.state !== 'exiting') return;
+      c.state = 'goodbye'; c.byeT = G.L.byeW;
+      if (G.has('bye')) offer(c, 'bye');
+      offerTimed(c, 'rebook', G.L.byeW); offerTimed(c, 'review', G.L.byeW); offerTimed(c, 'progress', G.L.byeW);
+      if (c.type === 'rehab') offerTimed(c, 'handover', G.L.byeW);
+    } };
+  }
+
+  function leaveFloor(c) {
+    if (c.exit >= 0) { G.exits[c.exit] = null; c.exit = -1; }
+    rateClient(c);
+    c.padlock = false;
+    c.state = 'leaving';
+    c.walk = { x: DOOR.x, y: DOOR.y, cb: () => removeClient(c) };
+  }
+
+  // Taking an action earns a small "+points" chip: no sentences, so the floor stays calm.
+  function award(pts, x, y) {
+    G.score += pts;
+    if (pts > 0 && !G.conf) fx(x, y, `+${pts}`, 'chip');
+  }
+
+  // ---------- Input ----------
+  
+  function onClient(c) {
+    if (!G || G.paused || G.over || c.state === 'leaving') return;
+    tapClient(c);
+
+  }
+
+  function tapClient(c) {
+    const j = jobFor(c);
+    const go = () => {
+      if (c.state === 'leaving' || !jobFor(c) || jobFor(c)[0] !== j[0]) return;
+      if (j[0] === 'hello' || j[0] === 'bye') {
+        if (j[0] === 'hello') c.greeting = true; else c.state = 'byeing';
+        if (I === ME) sfx('tap');
+        finishAction({ kind: j[0], c, m: c.machine, quick: true });
+      } else queueTask(c);
+    };
+    if (j && QUAL_KINDS.includes(j[0]) && !G.team) { showChips(c, j[0], go); return; }
+    if (j && (j[0] === 'hello' || j[0] === 'bye')) { go(); return; }
+    if (j) { queueTask(c); return; }
+    const J = jobsOf(c);
+    if (G.team && J.length) {
+      if (c.callT != null && G.t - c.callT < 3) return; // one call-out per client every few seconds
+      c.callT = G.t;
+      const who = G.team.roles.filter(r => canDo(r, J[0][0])).map(r => SHORT[r]);
+      fx(c.x, c.y - 44, who.length ? `Call the ${who.join(' or ')}` : 'Nobody here can', 'chip bad');
+    }
+  }
+
+  function onMachine(m) {
+    if (!G || G.paused || G.over || !m.client) return;
+    onClient(m.client);
+  }
+
+  stage.addEventListener('pointerdown', () => { if (G) G.selected = null; });
+
+  // ---------- Render ----------
+  function renderClient(c) {
+    c.el.style.transform = `translate(${c.x}px,${c.y}px)`;
+    let html = '', bcls = '';
+    const left = remaining(c).join(' · ');
+    switch (c.state) {
+      case 'entering': case 'checkin': case 'walkChange': case 'changeIn':
+        if (c.helloOpen) { html = 'Say hello'; bcls = 'opp'; }
+        break;
+      case 'waiting':
+        html = `${c.helloOpen ? '<span class="hi">Say hello</span>' : ''}Waiting for <b>${left}</b><span class="who">${c.name} · ${c.T.label}</span>`; bcls = 'side'; break;
+      case 'needSetup': html = `Set up<span class="who">${c.setupItem || ''}</span>`; bcls = 'ask'; break;
+      case 'needKey': html = 'Lost locker key'; bcls = 'ask key'; break;
+      case 'goodbye': if (G.has('bye')) { html = 'Say goodbye'; bcls = 'opp'; } break;
+      case 'needBP': html = 'BP check'; bcls = 'ask'; break;
+      case 'needHealth': html = 'Health check'; bcls = 'ask'; break;
+      case 'needLE': html = 'LE test due'; bcls = 'ask'; break;
+      case 'needDesk': html = c.deskIssue; bcls = 'ask'; break;
+      case 'training':
+        if (c.alert) { html = c.alert; bcls = 'alert'; }
+        else if (c.pushOpen) { html = 'Encourage'; bcls = 'opp'; }
+        else { html = 'TUT ' + mmss(Math.min(c.tutEnd, c.trainT / c.trainDur * c.tutEnd)); bcls = 'quiet'; }
+        break;
+      case 'needApp': html = c.appIssue; bcls = 'ask app'; break;
+
+    }
+    let kind = { needSetup: 'setup', needKey: 'key', goodbye: 'bye', needApp: 'app', needBP: 'bp', needLE: 'letest', needDesk: 'desk', needHealth: 'health' }[c.state] || '';
+    if (c.state === 'training') kind = c.alert ? 'coach' : c.pushOpen ? 'push' : '';
+    if (/entering|checkin|waiting|walkChange|changeIn/.test(c.state) && c.helloOpen) kind = 'hello';
+    if (!html && c.helloOpen && c.machine) { html = 'Say hello'; bcls = 'opp'; kind = 'hello'; }
+    if (c.celebOpen && !c.celebrating && (!html || /waitNext|toMachine/.test(c.state))) { html = `Celebrate progress${c.state === 'waitNext' ? `<span class="who">Next ${left}</span>` : ''}`; bcls = 'opp'; kind = 'celebrate'; }
+    // Timed opportunities show when nothing more urgent is on the client.
+    const tk = OPPS.find(k => c.timed[k] != null && c.doing !== k);
+    if (tk && (!html || /quiet|next/.test(bcls) || /waitNext|toMachine|checkin|entering|walkChange|changeIn|changeOut|goodbye|exiting|toBoard|atBoard/.test(c.state)) && !/^ask|alert/.test(bcls) && !(c.state === 'goodbye' && false)) {
+      if (!(c.helloOpen && !c.greeting)) { html = MOMENT[tk]; bcls = 'opp'; kind = tk; }
+    }
+    if (G.team && kind && html && !/side|quiet/.test(bcls)) {
+      const own = G.team.roles.filter(r => canDo(r, kind));
+      if (own.length === 1 && G.team.roles.length > 1) html += `<i class="own">${SHORT[own[0]]}</i>`;
+    }
+    if (kind && kind === save.focus) bcls += ' focus';
+    if (c.x < 70 && !/side/.test(bcls)) bcls += ' edgeL';
+    const lvl = Math.ceil(c.pat);
+    const calm = /toBoard|atBoard|entering|checkin|walkChange|changeIn|changeOut|waitNext|toMachine|setup|appHelp|keySearch|deskHelp|bpCheck|leTest|healthCheck|returnLock|exiting|goodbye|byeing|leaving/.test(c.state) || (c.state === 'training' && !c.alert && !c.pushOpen);
+    const cls = `actor client t-${c.type}${G.selected === c ? ' selected' : ''}${c.state === 'leaving' ? ' leaving' : ''}${c.angry ? ' angry' : ''}${c.state === 'training' ? ' training' : ''}${c.padlock ? ' padlock' : ''}${c.pat <= 1.5 ? ' crit' : c.pat <= 2.5 ? ' low' : ''}${calm ? ' calm' : ''}`;
+    const k = cls + '|' + bcls + '|' + html + '|' + lvl;
+    if (k !== c.k) {
+      c.k = k; c.el.className = cls; c.bub.className = 'bubble ' + bcls; c.bub.innerHTML = html;
+      c.pips.forEach((p, i) => p.classList.toggle('on', i < lvl));
+    }
+    // SIMIs whisper: their bubble fades as the chance slips away.
+    let life = 1;
+    if (kind === 'hello') life = c.helloT / G.L.helloW;
+    else if (kind === 'bye') life = c.byeT / G.L.byeW;
+    else if (kind === 'celebrate') life = c.celebT / G.L.celebW;
+    else if (kind === 'push') life = 1 - (c.trainT - c.pushT0) / Math.max(.1, c.trainDur - c.pushT0);
+    else if (c.timed[kind] != null) life = c.timed[kind] / (c.timedMax[kind] || 1);
+    c.op = /opp/.test(bcls) ? (.3 + .7 * Math.max(0, Math.min(1, life))) : 1;
+    c.bub.style.opacity = c.op < 1 ? c.op.toFixed(2) : '';
+    if (c.state === 'training') c.ring.style.setProperty('--p', Math.min(1, c.trainT / c.trainDur).toFixed(3));
+  }
+
+  function render() {
+    const sel = G.selected, left = sel ? remaining(sel) : [];
+    G.machines.forEach(m => {
+      const idx = []; I.tasks.forEach((t, i) => { if (t === m) idx.push(i + 1); });
+      const valid = sel && !m.client && left.includes(m.code);
+      const k = (valid ? 'v' : '') + '|' + idx.join(',');
+      if (k !== m.k) {
+        m.k = k;
+        m.el.classList.toggle('valid', !!valid);
+        m.badge.textContent = idx.join('·');
+        m.badge.classList.toggle('on', idx.length > 0);
+      }
+    });
+    G.clients.forEach(c => {
+      renderClient(c);
+      const idx = []; I.tasks.forEach((t, i) => { if (t === c) idx.push(i + 1); });
+      const bk = idx.join('·');
+      if (bk !== c.bk) { c.bk = bk; c.badge.textContent = bk; c.badge.classList.toggle('on', !!bk); }
+    });
+    for (const s of (G.staff || [ME])) {
+      s.el.style.transform = `translate(${s.x}px,${s.y}px)`;
+      s.el.classList.toggle('busy', !!s.act);
+      if (s.act) s.el.querySelector('.act i').style.width = Math.min(100, s.act.t / s.act.dur * 100) + '%';
+    }
+
+    const L = G.L;
+    if (G.conf) {
+      const h = wallHTML(G.dep || 0);
+      if (lastScoreH !== h) { lastScoreH = h; $('score').innerHTML = h; }
+    } else { lastScoreH = ''; $('score').textContent = G.score; }
+    document.body.classList.toggle('conf-hud', !!G.conf);
+    $('fill').style.width = (G.conf ? Math.min(100, G.served / L.clients * 100) : Math.min(100, G.score / L.expert * 100)) + '%';
+    $('fill').style.background = G.score >= L.goal ? 'var(--green)' : 'var(--navy)';
+
+    const mins = L.start[0] * 60 + L.start[1] + Math.floor(G.t);
+    $('clock').textContent = `${Math.floor(mins / 60) % 24}:${String(mins % 60).padStart(2, '0')}`;
+    $('served').textContent = `${G.served}/${L.clients}`;
+    $('walkouts').textContent = G.walkouts;
+    $('moments').textContent = `${count(Object.fromEntries(OPPS.map(k => [k, (G.mom[k] || {}).t])), OPPS)}/${count(Object.fromEntries(OPPS.map(k => [k, (G.mom[k] || {}).o])), OPPS)}`;
+    $('walkStat').classList.toggle('bad', G.walkouts > 0);
+  }
+
+  // ---------- Loop ----------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (G && !G.paused && !G.over && !G.follow) {
+      G.t += dt;
+      while (G.spawned < G.L.clients && G.t >= G.times[G.spawned]) { G.spawned++; spawnClient(); }
+      // Whoever has waited longest gets the next machine that frees up.
+      G.queue.slice().forEach(c => { if (c.state === 'waiting') findMachine(c); });
+      G.clients.slice().forEach(c => updClient(c, dt));
+      for (const s of (G.staff || [ME])) { I = s; updInst(dt); }
+      I = ME;
+      if (G.spawned === G.L.clients && G.clients.length === 0 && !(G.staff || [ME]).some(s => s.act)) endLevel();
+      else if (G.tipQ.length) showTip(G.tipQ.shift());
+      else if (G.qQ.length) showQuestion(G.qQ.shift());
+    }
+    if (G && G.follow) renderFollow(now);
+    else if (G) { render(); if (G.team && G.team.host) streamFloor(now); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- Screens ----------
+  function showOverlay(html) { overlay.innerHTML = html; overlay.hidden = false; wrap.classList.add('has-overlay'); overlay.scrollTop = 0; }
+  function hideOverlay() { overlay.hidden = true; wrap.classList.remove('has-overlay'); }
+
+  const stars = n => `<span class="stars" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  function shiftButtons() {
+    return LEVELS.map((L, i) => {
+      const locked = !CREATOR && i + 1 > save.unlocked, best = save.best[i];
+      return `<button class="shiftbtn" data-level="${i}" ${locked ? 'disabled' : ''}><img src="${PHOTO(SHIFT_PHOTOS[i])}" alt="" loading="lazy"><b>${L.name}</b><span>${locked ? 'Locked' : best ? `${stars(save.stars[i] || 0)} Best ${best}` : `New: ${L.newMoments.length ? L.newMoments.map(k => MOMENT[k]).join(', ') : 'busier floor'}`}</span></button>`;
+    }).join('');
+  }
+
+  const JOB_CARDS = [
+    ['hello', 'hello', 'Say hello', 'Greet them by name as they arrive. It sets the tone for the whole visit.'],
+    ['push', 'push', 'Encourage', 'Near the end of a set. A word at the right moment gets two more reps.'],
+    ['celebrate', 'celebrate', 'Celebrate progress', 'When a set earns a heavier weight, make sure they know it.'],
+    ['bye', 'bye', 'Say goodbye', 'Catch them at the exit. The last moment is the one they remember.'],
+    ['event', 'review', 'Education evening?', 'A client at the notice board asks about the education evening.'],
+    ['promo', 'desk', 'Promotion?', 'A client at the notice board asks about the current promotion.'],
+    ['refer', 'rebook', 'Refer a friend?', 'A client at the notice board asks how to refer a friend.'],
+    ['setup', 'setup', 'Set up', 'Seat and pad settings. Regulars mostly manage; first visits always need you.'],
+    ['coach', 'coach', 'Form check', 'Fix a fault mid-set, or it becomes a sloppy set.'],
+    ['app', 'app', 'App help', 'Set not saving, app frozen, or they cannot find their plan.'],
+    ['key', 'key', 'Lost locker key', 'They cannot leave until you help them find it.'],
+    ['tour', 'tour', 'Show them around', 'First visits: walk them to their first machine.'],
+    ['rebook', 'rebook', 'Book next session', 'Book it at the exit, while they are still here.'],
+    ['desk', 'desk', 'Desk question', 'Membership, payment or a check-in that will not scan.'],
+    ['feel', 'feel', 'Check how they feel', 'Clinical clients: a quick check before they get going.'],
+    ['bp', 'bp', 'BP check', 'Flagged clients need it before their first set.'],
+    ['review', 'review', 'Review progress', 'Show them how far they have come before they leave.'],
+    ['symptoms', 'symptoms', 'Check on symptoms', 'Referral clients: how is the pain responding?'],
+    ['letest', 'letest', 'LE strength test', 'Referral clients due a test before they train.'],
+    ['handover', 'handover', 'Hand over to the ES', 'Introduce the ES who will look after them next.'],
+    ['health', 'health', 'Health check', 'At reception, before the session starts. They wait until you see them.'],
+    ['progress', 'progress', 'Discuss progress', 'Talk through how their program is going before they leave.']
+  ];
+  const card = ([k, img, t, d]) => `<div class="job"><b>${t} <i class="${OPPS.includes(k) ? 'bonus' : ''}">${OPPS.includes(k) ? 'SIMI' : 'Need'}</i></b><em><span class="q-${QUAL[k]}">${QUAL[k]}</span></em></div>`;
+  const SHIFT_PHOTOS = ['shift1', 'shift2', 'shift3', 'shift4', 'shift6', 'shift5', 'shift7'];
+  const hero = (photo, inner) => `<div class="hero" style="background-image:url('${PHOTO(photo)}')"><img class="logo" src="img/logo-kieser-white-tight.png" alt="Kieser">${inner}</div>`;
+
+  const roleCards = sel => Object.entries(ROLES).map(([k, R]) => `<button type="button" class="rolecard" data-v="${k}" aria-pressed="${k === sel}"><img src="${PHOTO(R.photo)}" alt=""><b>${R.name}</b><span>${R.where}</span></button>`).join('');
+  const chips = (id, vals, sel, label) => `<div class="chips" id="${id}">${vals.map(v => `<button type="button" data-v="${v}" aria-pressed="${v === sel}">${label(v)}</button>`).join('')}</div>`;
+
+  // ---------- Conference mode: pick a group, team and discipline, then a warm-up and the rush ----------
+  // Scores for the facilitator: a Microsoft Form opened pre-filled from the rush debrief.
+  // url = the form's pre-filled link up to and including its id (…ResponsePage.aspx?id=…);
+  // fields = the r… parameter names Forms gives each question in that pre-filled link.
+  // Group answers are "Group 1" to "Group 3"; discipline answers are the full role names; score is a number.
+  const FORM = { url: '', fields: { group: '', role: '', simi: '' } };
+  // Mentimeter code for the big screen (players type their team card numbers in).
+  const MENTI = { code: '' };
+  const formLink = v => FORM.url + Object.entries(FORM.fields).filter(([k, id]) => id).map(([k, id]) => `&${id}=${encodeURIComponent(v[k])}`).join('');
+
+  function confSetup() {
+    if (G) G.over = true;
+    const C = save.conf = save.conf || {};
+    if (SOLO) { C.team = C.team || 1; }
+    showOverlay(`<div class="panel">
+      ${hero('floor', `<span class="pill">Leadership conference</span>
+        <h2>A full shift in six minutes</h2>
+        <p>A SIMI is a seemingly insignificant minor interaction, and every one is a deposit into a trust account. Play your discipline's SIMIs, then bring what you missed to your team huddle.</p>`)}
+      <div class="body">
+        <h3>Your group</h3>${chips('cg', [1, 2, 3], C.group, v => `Group ${v}`)}
+        ${SOLO ? '' : `<h3>Your team</h3>${chips('ct', [1, 2, 3, 4, 5, 6, 7, 8], C.team, v => `Team ${v}`)}`}
+        <h3>Your discipline</h3><div class="roles" id="cr">${roleCards(C.role)}</div>
+        <p class="warn" id="cmsg" hidden>${SOLO ? 'Choose your group and discipline first.' : 'Choose your group, team and discipline first.'}</p>
+        <div class="row"><button class="btn primary" id="cgo">Start the warm-up</button>${SOLO ? '' : '<button class="btn" id="cback">All shifts</button>'}</div>
+      </div>
+    </div>`);
+    const wire = (sel, key, num) => overlay.querySelectorAll(sel + ' button').forEach(b => b.addEventListener('click', () => {
+      C[key] = num ? +b.dataset.v : b.dataset.v; persist();
+      if (C.group && C.team && C.role) $('cmsg').hidden = true;
+      overlay.querySelectorAll(sel + ' button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    wire('#cg', 'group', true); wire('#ct', 'team', true); wire('#cr', 'role', false);
+    $('cgo').addEventListener('click', () => {
+      if (!C.group || !C.team || !C.role) { $('cmsg').hidden = false; return; }
+      save.role = C.role; applyRole(C.role); persist(); confRound(1);
+    });
+    if ($('cback')) $('cback').addEventListener('click', menu);
+  }
+
+  // A full-screen, photo-led screen between rounds.
+  const splash = (photo, inner) => `<div class="splash" style="background-image:url('${PHOTO(photo)}')"><img class="logo" src="img/logo-kieser-white-tight.png" alt="Kieser">${inner}</div>`;
+  const momentChips = keys => `<div class="moments">${JOB_CARDS.filter(j => keys.includes(j[0])).map(j => `<span>${j[2]}<i class="${OPPS.includes(j[0]) ? '' : 'need'}">${OPPS.includes(j[0]) ? 'SIMI' : 'Need'}</i></span>`).join('')}</div>`;
+  // 3, 2, 1 over the floor, then play.
+  function countdown(then) {
+    let n = 3;
+    const step = () => {
+      if (n === 0) { hideOverlay(); then(); return; }
+      showOverlay(`<div class="count"><b>${n}</b></div>`); sfx('tap'); n--;
+      setTimeout(step, 700);
+    };
+    step();
+  }
+
+  // Debrief: numbers count up, bars fill, then the trust line arrives last.
+  // Up to five specific moments a client missed out on, one line each.
+  function missedHTML(list, total = list.length) {
+    if (!list.length) return `<div class="trust ok"><b>No moments missed.</b><span>Small deposits, every visit.</span></div>`;
+    const shown = list.slice(-5).reverse();
+    return `<div class="trust missed"><b>Missed moments</b><ul>${shown.map(m => `<li><img src="${A(`img/face/${m.face}.jpg`)}" alt=""><span><b>${esc(m.name)}</b> · ${esc(m.what)}</span></li>`).join('')}</ul>${total > shown.length ? `<span>and ${total - shown.length} more</span>` : ''}</div>`;
+  }
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  function revealDebrief() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    overlay.querySelectorAll('.teamcard .tc strong').forEach(el => {
+      const m = /^(\d+)\/(\d+)$/.exec(el.textContent.trim()); if (!m) return;
+      const to = +m[1], of = m[2], t0 = performance.now();
+      const tick = now => { const k = Math.min(1, (now - t0) / 900); el.textContent = `${Math.round(to * (1 - Math.pow(1 - k, 3)))}/${of}`; if (k < 1) requestAnimationFrame(tick); };
+      el.textContent = `0/${of}`; requestAnimationFrame(tick);
+    });
+    overlay.querySelectorAll('.mbar i').forEach(i => { const w = i.style.width; i.style.width = '0%'; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = w; })); });
+    const late = [...overlay.querySelectorAll('.together, .busy, .trust')];
+    late.forEach(el => el.classList.add('later'));
+    late.forEach((el, n) => setTimeout(() => el.classList.add('in'), 900 + n * 450));
+  }
+
+  function confRound(n) {
+    if (G) G.over = true;
+    leaveSquad(); FORCE_PORTRAIT = null; FORCE_W = null; aLayer.classList.remove('net'); applyRole(save.role);
+    const base = LEVELS[n === 1 ? 0 : 2];
+    const L = Object.assign({}, base, {
+      name: n === 1 ? 'Warm-up' : 'The rush',
+      note: n === 1 ? `A quiet start to learn the ropes as ${/^[AEIOU]/.test(ROLE.name) ? 'an' : 'a'} ${ROLE.name}. Tap a bubble and you walk over to help.`
+        : 'The lunch rush, on your own. It is busier than one person can handle. Do your best, and notice what slips.',
+      clients: n === 1 ? 4 : 10, interval: n === 1 ? 7 : 4.5, steps: [2, 2], trainScale: .75
+    });
+    tune(L, n === 1 ? 0 : 2, n === 1 ? ROLE.unlock[0] : ROLE.unlock.flat());
+    const fresh = n === 1 ? ROLE.unlock[0] : ROLE.unlock.slice(1).flat();
+    showOverlay(splash(n === 1 ? 'shift1' : 'shift3', `<span class="pill">${n === 1 ? 'Round 1' : 'Round 2'} of ${window.NO_TEAM ? 2 : 3} · ${ROLE.name}</span>
+        <h1>${L.name}</h1>
+        <p>${n === 1 ? 'A quiet start. Tap a bubble to help.' : 'On your own, and busier than one person can handle. Notice what slips.'}</p>
+        ${fresh.length ? momentChips(fresh) : ''}
+        <button class="btn primary" id="go">Open the floor</button>`));
+    $('go').addEventListener('click', () => {
+      sfx('tap');
+      startLevel(n === 1 ? 0 : 2, { L, round: n });
+      G.paused = true;
+      countdown(() => { if (G) { G.paused = false; last = performance.now(); } });
+    });
+    $('go').focus({ preventScroll: true });
+  }
+
+  function menu() {
+    if (G) G.over = true;
+    showOverlay(`<div class="panel">
+      ${hero('floor', `<span class="pill">A training floor game</span>
+        <h1>Kieser Client Keeper</h1>
+        <p>Every SIMI, a seemingly insignificant minor interaction, is a deposit into a client's trust.</p>`)}
+      <div class="body">
+        ${CREATOR ? `<div class="creator"><b>Creator access</b><span>Every shift is open. Jump straight to a KGC 27 round as your discipline below:</span><div class="row"><button class="btn primary" data-cr="1">Warm-up</button><button class="btn primary" data-cr="2">The rush</button><button class="btn primary" data-cr="3">Team floor</button></div></div>` : ''}
+        <ol class="steps">
+          <li><span>Clients find their own way round.</span></li>
+          <li><span>Tap a bubble to help. <b>Green</b> is a SIMI, <b>navy</b> a need.</span></li>
+          <li><span>Each shift adds new SIMIs and a quicker pace.</span></li>
+        </ol>
+        <div class="carrp">${CARRP.map(q => `<span><b>${q[0]}</b>${q}</span>`).join('')}</div>
+        <div class="row"><button class="btn primary" id="confBtn">KGC 27</button></div>
+        <h3>Your discipline</h3>
+        <div class="roles" id="rolePick">${roleCards(save.role)}</div>
+        <h3>SIMIs: seemingly insignificant minor interactions</h3>
+        <div class="jobs">${JOB_CARDS.filter(j => OPPS.includes(j[0])).map(card).join('')}</div>
+        <h3>Needs to meet</h3>
+        <div class="jobs">${JOB_CARDS.filter(j => NEEDS.includes(j[0])).map(card).join('')}</div>
+        <div class="legend">
+          <span><i style="--c:var(--c-regular)"></i>Regular</span>
+          <span><i style="--c:var(--c-lunch)"></i>Lunch break: impatient, big tips</span>
+          <span><i style="--c:var(--c-first)"></i>First visit: needs the most help</span>
+          <span><i style="--c:var(--c-rehab)"></i>Physio referral: slow and patient</span>
+        </div>
+        ${save.focus ? `<div class="callout focus"><b>Your focus: ${MOMENT[save.focus]}</b><span>${WHY[save.focus]} Its bubbles have a blue outline during play.</span></div>` : ''}
+        <div class="row tiprow"><button class="btn" id="tipsBtn">Moment tips: ${save.tips ? 'on' : 'off'}</button>${Object.keys(save.seen).length ? '<button class="btn" id="tipsReset">Show all tips again</button>' : ''}</div>
+        <h3>Choose a shift</h3>
+        <div class="shifts">${shiftButtons()}</div>
+      </div>
+    </div>`);
+    overlay.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => intro(+b.dataset.level)));
+    $('tipsBtn').addEventListener('click', () => { save.tips = !save.tips; persist(); menu(); });
+    $('confBtn').addEventListener('click', confSetup);
+    overlay.querySelectorAll('[data-cr]').forEach(b => b.addEventListener('click', () => {
+      const C = save.conf = Object.assign({ group: 1, team: 1 }, save.conf || {}, { role: save.role });
+      applyRole(save.role); persist();
+      if (b.dataset.cr === '3') teamLobby(); else confRound(+b.dataset.cr);
+    }));
+    overlay.querySelectorAll('#rolePick button').forEach(b => b.addEventListener('click', () => {
+      save.role = b.dataset.v; applyRole(save.role); persist(); menu();
+    }));
+    if ($('tipsReset')) $('tipsReset').addEventListener('click', () => { save.seen = {}; save.tips = true; persist(); menu(); });
+  }
+
+  function intro(li) {
+    const L = LEVELS[li];
+    const codes = [...new Set(L.machines)].map(c => `<span><img src="${MIMG(c)}" alt="">${c}</span>`).join('');
+    showOverlay(`<div class="panel">
+      ${hero(SHIFT_PHOTOS[li], `<span class="pill">Starts ${L.start[0]}:${String(L.start[1]).padStart(2, '0')}</span>
+        <h2>${L.name}</h2>`)}
+      <div class="body">
+        <p>${L.note}</p>
+        ${L.newMoments.length ? `<h3>New on the floor this shift</h3><div class="jobs">${JOB_CARDS.filter(j => L.newMoments.includes(j[0])).map(card).join('')}</div>` : `<div class="callout"><b>All your SIMIs are in play</b><span>Nothing new this time: more clients, a quicker pace, shorter windows.</span></div>`}
+        <div class="codes">${codes}</div>
+        <div class="facts">
+          <div class="fact"><b>${L.clients}</b><span>Clients</span></div>
+          <div class="fact"><b>${L.steps[0] === L.steps[1] ? L.steps[0] : L.steps.join('–')}</b><span>Machines each</span></div>
+          <div class="fact"><b>${L.goal}</b><span>Goal, with 3/5 experience</span></div>
+          <div class="fact"><b>${L.expert}</b><span>Expert, with 4/5 experience</span></div>
+        </div>
+        <div class="row"><button class="btn primary" id="go">Open the floor</button><button class="btn" id="back">All shifts</button></div>
+      </div>
+    </div>`);
+    $('go').addEventListener('click', () => { sfx('tap'); startLevel(li); });
+    $('back').addEventListener('click', menu);
+    $('go').focus({ preventScroll: true });
+  }
+
+  function pause() {
+    if (!G || G.over || G.paused || G.team) return;
+    G.paused = true;
+    showOverlay(`<div class="panel"><div class="body">
+      <span class="pill navy">Paused · ${$('clock').textContent}</span>
+      <h2>Floor on hold</h2>
+      <p>Nobody loses patience while you are here.</p>
+      <div class="row"><button class="btn primary" id="resume">Resume</button><button class="btn" id="restart">Restart shift</button><button class="btn" id="quit">All shifts</button></div>
+    </div></div>`);
+    $('resume').addEventListener('click', resume);
+    $('restart').addEventListener('click', () => (G.conf ? confRound(G.conf) : intro(G.li)));
+    $('quit').addEventListener('click', () => (G.conf ? confSetup() : menu()));
+    $('resume').focus({ preventScroll: true });
+  }
+  function showQuestion(Q, onAnswer) {
+    if (!onAnswer) G.paused = true;
+    const face = f => `img/face/${f}.jpg`;
+    showOverlay(`<div class="panel quiz"><div class="body">
+      <div class="asker">
+        <img class="face" id="qface" src="${face(Q.face)}" alt="${Q.client}">
+        <div class="speech"><span>${Q.client}${Q.where ? ` · ${Q.where}` : ''}</span><p>${Q.simi ? Q.say : Q.q}</p></div>
+      </div>
+      ${Q.simi ? `<div class="memo"><b>You remember</b> ${Q.memo}</div><h3 class="q">${Q.q}</h3>` : ''}
+      <div class="qopts">${Q.options.map((o, i) => `<button type="button" class="qopt" data-i="${i}">${o}</button>`).join('')}</div>
+      <p class="qwhy" hidden></p>
+      <div class="row"><button class="btn primary" id="qback" hidden>Back to the floor</button></div>
+    </div></div>`);
+    overlay.querySelectorAll('.qopt').forEach(b => b.addEventListener('click', () => {
+      const ok = Q.options[+b.dataset.i] === Q.right;
+      overlay.querySelectorAll('.qopt').forEach(x => { x.disabled = true; if (Q.options[+x.dataset.i] === Q.right) x.classList.add('right'); });
+      if (onAnswer) { if (!ok) b.classList.add('wrong'); onAnswer(ok); }
+      else if (!ok) { b.classList.add('wrong'); G.quiz.missed.push(Q); Q.c.pat = Math.max(.5, Q.c.pat - .5); }
+      else { G.quiz.right++; take(Q.c, Q.k); Q.c.pat = Math.min(5, Q.c.pat + .5); }
+      if (Q.margaret) $('qface').src = face(ok ? 'margaret-08' : 'margaret-02');
+      const why = overlay.querySelector('.qwhy');
+      why.innerHTML = `<b>${ok ? 'Right.' : 'Not quite.'}</b>`; why.hidden = false;
+      if (!onAnswer) G.score += ok ? 25 : 0;
+      sfx(ok ? 'cash' : 'bad');
+      $('qback').hidden = false; $('qback').focus({ preventScroll: true });
+    }));
+    $('qback').addEventListener('click', () => (onAnswer ? (G && !G.over && hideOverlay()) : resume()));
+  }
+
+  function showTip(k) {
+    G.paused = true;
+    save.seen[k] = true; persist();
+    const opp = OPPS.includes(k);
+    showOverlay(`<div class="panel tipcard">
+      ${hero(k, `<span class="pill ${opp ? '' : 'navy'}">${opp ? 'SIMI' : 'Need to meet'} · ${QUAL[k]}</span>
+        <h2>${MOMENT[k]}</h2>`)}
+      <div class="body">
+        <p class="why">${WHY[k]}</p>
+        <p>${HOW[k]}</p>
+        <div class="row"><button class="btn primary" id="gotit">Got it</button><button class="btn" id="notips">Turn off tips</button></div>
+      </div>
+    </div>`);
+    $('gotit').addEventListener('click', resume);
+    $('notips').addEventListener('click', () => { save.tips = false; G.tipQ = []; persist(); resume(); });
+    $('gotit').focus({ preventScroll: true });
+  }
+
+  function resume() { if (!G || !G.paused) return; G.paused = false; hideOverlay(); last = performance.now(); }
+  $('pauseBtn').addEventListener('click', () => (G && G.paused ? resume() : pause()));
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); G && G.paused ? resume() : pause(); }
+    if (e.key === 'Escape') pause();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+  function endLevel() {
+    G.over = true; closeChips();
+    if (G.team) { teamEnd(); return; }
+    const L = G.L, li = G.li, s = G.score;
+    const R = G.ratings, avg = R.length ? R.reduce((n, x) => n + x.stars, 0) / R.length : 0;
+    // Expert is about the clients, not just the points: it needs a strong average experience too.
+    const quizOk = !G.quiz.n || G.quiz.right / G.quiz.n >= .66;
+    const passed = s >= L.goal && avg >= 3, expert = s >= L.expert && avg >= 4 && quizOk;
+    const prevBest = save.best[li] || 0;
+    const earned = expert ? 3 : passed && avg >= 4 ? 2 : passed ? 1 : 0;
+    if (!G.conf) {
+      if (s > prevBest) save.best[li] = s;
+      save.stars = save.stars || {};
+      if (earned > (save.stars[li] || 0)) save.stars[li] = earned;
+      if (passed && save.unlocked < li + 2) save.unlocked = Math.min(LEVELS.length, li + 2);
+      persist();
+    }
+    const hasNext = passed && li + 1 < LEVELS.length;
+    const verdict = (expert ? 'Expert shift. Clients left feeling looked after.'
+      : passed && avg >= 4 && !quizOk ? `Clients felt looked after, but only ${G.quiz.right} of ${G.quiz.n} conversations went right.`
+      : passed && avg >= 4 ? 'Goal met, and clients felt looked after. Next shift unlocked.'
+      : passed ? 'Goal met, but some clients left with less than they could have. Next shift unlocked.'
+      : s >= L.goal ? `The points are there, but clients rated their visit ${avg.toFixed(1)}/5. A pass needs 3/5 or better.`
+      : `Short of the goal by ${L.goal - s}.`
+    ).replace(G.conf ? ' Next shift unlocked.' : '\u0000', '');
+    const tally = k => G.mom[k] || { o: 0, t: 0 };
+    const oppT = count(Object.fromEntries(OPPS.map(k => [k, tally(k).t])), OPPS), oppO = count(Object.fromEntries(OPPS.map(k => [k, tally(k).o])), OPPS);
+    const row = k => { const { o, t } = tally(k); const pc = o ? Math.round(t / o * 100) : 0;
+      return `<div class="mrow"><b>${MOMENT[k]}</b><div class="mbar"><i style="width:${pc}%"></i></div><span>${o ? `${t} of ${o}` : 'None'}</span></div>`; };
+    const missed = OPPS.concat(NEEDS).map(k => [k, tally(k).o - tally(k).t]).sort((a, b) => b[1] - a[1])[0];
+    const prof = CARRP.map(q => { let o = 0, t = 0; for (const k in G.mom) if (QUAL[k] === q) { o += G.mom[k].o; t += G.mom[k].t; } return { q, o, t }; }).filter(x => x.o);
+    const weakest = prof.slice().sort((a, b) => a.t / a.o - b.t / b.o)[0];
+    const weak = weakest && weakest.t < weakest.o ? weakest.q : null;
+    const profile = prof.length ? `<h3>Your CARRP profile</h3><div class="mrows">${prof.map(x => `<div class="mrow"><span class="ql q-${x.q}">${x.q[0]}</span><b>${x.q}</b><div class="mbar"><i class="q-${x.q}" style="width:${Math.round(x.t / x.o * 100)}%"></i></div><span>${x.t} of ${x.o}</span></div>`).join('')}</div>` : '';
+    const sorted = R.filter((x, i) => R.findIndex(y => y.said === x.said) === i).sort((a, b) => b.stars - a.stars);
+    // Suggest this shift's most-missed moment as the focus; the player can pick another.
+    const pickFocus = missed && missed[1] > 0 ? missed[0] : save.focus;
+    if (pickFocus) { save.focus = pickFocus; persist(); }
+    const voices = (sorted.length > 3 ? [sorted[0], sorted[Math.floor(sorted.length / 2)], sorted[sorted.length - 1]] : sorted)
+      .map(x => `<blockquote><p>“${x.said}”</p><cite>${x.name} · ${x.type} · ${x.stars}/5</cite></blockquote>`).join('');
+    sfx(passed ? 'cash' : 'bad');
+    const pct = (t, o) => o ? Math.round(t / o * 100) : 0;
+    const per = {}; for (const k of OPPS) per[k] = pct(tally(k).t, tally(k).o);
+    const needT = count(Object.fromEntries(NEEDS.map(k => [k, tally(k).t])), NEEDS), needO = count(Object.fromEntries(NEEDS.map(k => [k, tally(k).o])), NEEDS);
+    if (G.conf === 1) {
+      WARM = { simi: pct(oppT, oppO), need: pct(needT, needO), per, o: Object.fromEntries(OPPS.map(k => [k, tally(k).o])) };
+      showOverlay(splash('pass', `<span class="pill">Warm-up done · ${ROLE.name}</span>
+        <h1>Nice start</h1>
+        <div class="dep"><b>${G.dep || 0}</b><span>Bricks in your trust wall</span></div>
+        <p>Now the lunch rush. Every one of your moments is in play.</p>
+        <button class="btn primary" id="next">Start the rush</button>`));
+      $('next').addEventListener('click', () => confRound(2));
+      return;
+    }
+    const C = save.conf || {};
+    if (G.conf === 2) { C.solo = { simi: pct(oppT, oppO), need: pct(needT, needO), role: save.role }; persist(); try { window.scormDone && window.scormDone(pct(oppT, oppO)); } catch (e) {} }
+    // The debrief is just two scores: SIMIs taken and needs met, each broken down below.
+    // When it got busy: what held and what slipped, against the calm warm-up.
+    let busy = '';
+    if (G.conf === 2 && WARM) {
+      const drop = OPPS.filter(k => WARM.o[k] && tally(k).o).map(k => [k, WARM.per[k] - per[k]]).sort((a, b) => b[1] - a[1])[0];
+      busy = `<div class="busy"><h3>When it got busy</h3>
+        <div class="bz"><b>SIMIs</b><span>${WARM.simi}%</span><i>→</i><strong class="${pct(oppT, oppO) < WARM.simi ? 'down' : ''}">${pct(oppT, oppO)}%</strong></div>
+        <div class="bz"><b>Needs</b><span>${WARM.need}%</span><i>→</i><strong class="${pct(needT, needO) < WARM.need ? 'down' : ''}">${pct(needT, needO)}%</strong></div>
+        ${drop && drop[1] > 0 ? `<p>Slipped most: <b>${MOMENT[drop[0]]}</b>, ${WARM.per[drop[0]]}% → ${per[drop[0]]}%</p>` : ''}</div>`;
+    }
+    // The trust account: clients whose SIMIs were mostly missed drift away without a word.
+    const drift = R.filter(x => x.drift), quietNeeds = drift.filter(x => x.needsMet).length;
+    const missedBox = missedHTML(G.missed || []);
+    const trust = false ? `<div class="trust${drift.length ? '' : ' ok'}">${drift.length
+      ? `<b>${drift.length} of ${R.length} clients won't rebook.</b><span>${drift.length === 1 ? 'They didn’t tell you why.' : 'None of them told you why.'}${quietNeeds ? (quietNeeds === drift.length ? (drift.length === 1 ? ' Their needs were met.' : ' All had their needs met.') : ` ${quietNeeds} had their needs met.`) : ''}</span>`
+      : `<b>Every client is coming back.</b><span>Small deposits, compounding trust.</span>`}</div>` : '';
+    const Q = G.qual || { n: 0, top: 0 };
+    const scores = `<div class="tc"><div><strong>${oppT}/${oppO}</strong><small>SIMIs</small></div><div><strong>${needT}/${needO}</strong><small>Needs</small></div></div>${Q.n ? `<p>Said well: <b>${Q.top} of ${Q.n}</b> hellos, encouragements and celebrations</p>` : ''}`;
+    const card = G.conf === 2 && !SOLO ? `<div class="teamcard">
+        <span>Group ${C.group} · Team ${C.team}</span>
+        <b>${ROLE.name}</b>
+        ${scores}
+        ${MENTI.code ? `<p>Go to menti.com, enter code <b>${MENTI.code}</b>, and add your numbers for Team ${C.team}.</p>` : ''}
+      </div>` : `<div class="teamcard"><b>${ROLE.name}</b>${scores}</div>`;
+    showOverlay(`<div class="panel">
+      ${hero(passed ? 'pass' : 'fail', `<span class="pill">${G.conf ? `The rush · ${ROLE.name}` : L.name}</span>
+        <h2>${G.conf ? 'Your debrief' : 'Shift closed'}</h2>`)}
+      <div class="body">
+      ${card}
+      ${G.conf === 2 ? `<div class="row scorerow"><a class="btn primary" id="addscore" href="${FORM.url ? esc(formLink({ group: `Group ${C.group}`, role: ROLE.name, simi: pct(oppT, oppO) })) : '#'}" target="_blank" rel="noopener">Add my score</a></div>` : ''}
+      ${missedBox}
+      ${busy}
+      <h3>SIMIs</h3>
+      <div class="mrows opps">${OPPS.filter(k => L.moments.includes(k)).map(row).join('')}</div>
+      <h3>Needs</h3>
+      <div class="mrows">${NEEDS.filter(k => L.moments.includes(k)).map(row).join('')}</div>
+      <div class="row">
+        ${G.conf ? (window.NO_TEAM ? `<button class="btn primary" id="retry">Play the rush again</button>` : '<button class="btn primary" id="teamgo">Team floor</button><button class="btn" id="retry">Play the rush again</button>') + '<button class="btn" id="all">Back to the start</button>' : `
+        ${hasNext ? '<button class="btn primary" id="next">Next shift</button>' : ''}
+        <button class="btn ${hasNext ? '' : 'primary'}" id="retry">Replay shift</button>
+        <button class="btn" id="all">All shifts</button>`}
+      </div>
+      </div>
+    </div>`);
+    if (hasNext && !G.conf) $('next').addEventListener('click', () => intro(li + 1));
+    if (G.conf) revealDebrief();
+    if ($('addscore')) $('addscore').addEventListener('click', e => {
+      const a = $('addscore');
+      if (!FORM.url) { e.preventDefault(); if (!$('formnote')) a.parentNode.insertAdjacentHTML('beforeend', '<p class="formnote" id="formnote">The score form isn’t connected yet.</p>'); return; }
+      a.textContent = 'Score added ✓';
+    });
+    if (G.conf && !window.NO_TEAM) $('teamgo').addEventListener('click', teamLobby);
+    $('retry').addEventListener('click', () => (G.conf ? confRound(2) : intro(li)));
+    $('all').addEventListener('click', () => (G.conf ? confSetup() : menu()));
+    overlay.querySelectorAll('#focus button').forEach(b => b.addEventListener('click', () => {
+      save.focus = b.dataset.k; persist();
+      overlay.querySelectorAll('#focus button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  }
+
+
+  // ---------- Team floor: a squad shares one live floor ----------
+  // The phone that presses Start hosts: it runs the floor and streams it to the others through its
+  // room presence. Everyone else only draws that stream and sends their taps back on the "tap" topic.
+  let ROOM = null, SQ = null;
+  const roomP = (async () => { try { return (await window.claude?.use?.('room')) || null; } catch (e) { return null; } })();
+  const myPeer = () => (SQ && SQ.r.peers().find(p => p.sameTab) || {}).peer;
+  const roleImg = r => A(`img/role/${r}.png`);
+
+  async function teamLobby() {
+    if (G) G.over = true;
+    const C = save.conf || {};
+    if (!ROOM) {
+      showOverlay(`<div class="panel"><div class="body"><span class="pill navy">Round 3 · Team floor</span><h2>Connecting…</h2></div></div>`);
+      ROOM = await roomP;
+    }
+    if (!ROOM) {
+      showOverlay(`<div class="panel"><div class="body">
+        <span class="pill navy">Round 3 · Team floor</span><h2>Team floor</h2>
+        <p>The team floor links your squad's phones, so it only runs from the shared Claude link. This copy can't connect.</p>
+        <div class="row"><button class="btn primary" id="tback">Back to the start</button></div></div></div>`);
+      $('tback').addEventListener('click', confSetup);
+      return;
+    }
+    showOverlay(`<div class="panel">
+      ${hero('handover', `<span class="pill">Round 3 of 3 · Team floor</span><h2>Same floor, together</h2>`)}
+      <div class="body">
+        <p>Your squad of four, one from each discipline, plays one busy floor at the same time. Take your own moments, and call out the ones only a teammate can take.</p>
+        <h3>Your squad in Team ${C.team || '?'}</h3>${chips('csq', ['A', 'B', 'C', 'D'], C.squad, v => `Squad ${v}`)}
+        <div id="lobby"></div>
+        <div class="row"><button class="btn primary" id="tstart" disabled>Start the team floor</button><button class="btn" id="tback">Back</button></div>
+      </div></div>`);
+    overlay.querySelectorAll('#csq button').forEach(b => b.addEventListener('click', () => {
+      overlay.querySelectorAll('#csq button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      C.squad = b.dataset.v; persist(); joinSquad();
+    }));
+    $('tback').addEventListener('click', () => { leaveSquad(); confSetup(); });
+    $('tstart').addEventListener('click', startTeam);
+    if (C.squad) joinSquad();
+  }
+
+  function leaveSquad() { if (SQ) { SQ.off.forEach(f => f()); SQ.r.leave().catch(() => {}); SQ = null; } }
+
+  async function joinSquad() {
+    const C = save.conf;
+    const name = `kgc-g${C.group}-t${C.team}-${C.squad.toLowerCase()}`;
+    if (SQ && SQ.name === name) return drawLobby();
+    leaveSquad();
+    let r;
+    try { r = await ROOM.join(name); } catch (e) { if ($('lobby')) $('lobby').innerHTML = `<p class="warn">Couldn't join the squad (${e.code || 'error'}). Try again.</p>`; return; }
+    SQ = { name, r, off: [], host: null };
+    r.presence({ role: save.role, snap: null }).catch(() => {});
+    SQ.off.push(r.onPeers(ch => {
+      if (G && G.follow && ch.left.some(p => p.peer === SQ.host)) hostLost();
+      if (G && G.follow) { const h = ch.peers.find(p => p.peer === SQ.host); if (h) applySnap(h.presence.snap); }
+      else drawLobby();
+    }));
+    SQ.off.push(r.on('start', m => { if (m.data && m.data.host === m.peer && !(G && G.team && !G.over)) beginTeam(m.data); }));
+    SQ.off.push(r.on('ask', m => {
+      if (!m.data || m.peer !== SQ.host || m.data.to !== myPeer() || !G || !G.follow || G.over) return;
+      const id = m.data.id;
+      showQuestion(m.data.q, ok => SQ && SQ.r.emit('answer', { id, ok: !!ok }).catch(() => {}));
+    }));
+    SQ.off.push(r.on('answer', m => {
+      if (!G || !G.team || !G.team.host || !m.data) return;
+      const a = G.team.asks[m.data.id];
+      if (a && a.s.peer === m.peer) resolveAsk(m.data.id, !!m.data.ok);
+    }));
+    SQ.off.push(r.on('tap', m => {
+      if (!G || !G.team || !G.team.host || G.over || !m.data) return;
+      const s = G.staff.find(x => x.peer === m.peer), c = G.clients.find(x => x.id === m.data.id);
+      if (s && c && c.state !== 'leaving') { I = s; tapClient(c); I = ME; }
+    }));
+    drawLobby();
+  }
+
+  // Who is in the squad: one seat per discipline (two people of one discipline are both shown).
+  function squadPeers() { return SQ ? SQ.r.peers().filter(p => p.presence && ROLES[p.presence.role]) : []; }
+  function drawLobby() {
+    const box = $('lobby'); if (!box || !SQ) return;
+    const ps = squadPeers();
+    box.innerHTML = `<div class="squad">${['ca', 'es', 'ep', 'physio'].map(r => {
+      const here = ps.filter(p => p.presence.role === r);
+      return `<div class="${here.length ? 'on' : ''}"><img src="${roleImg(r)}" alt=""><b>${SHORT[r]}</b><span>${here.length ? here.map(p => p.sameTab ? 'You' : 'Ready').join(', ') : 'Waiting'}</span></div>`;
+    }).join('')}</div><p>${ps.length} of 4 here. Anyone can press start once your squad is in.</p>`;
+    $('tstart').disabled = !ps.length;
+  }
+
+  function startTeam() {
+    const ps = squadPeers(); if (!ps.length || !SQ) return;
+    const roster = ps.map(p => ({ peer: p.peer, role: p.presence.role }));
+    SQ.r.emit('start', { host: myPeer(), roster, pt: PORTRAIT, w: PORTRAIT ? null : W }).catch(() => {});
+  }
+
+  function teamLevel(roles) {
+    const base = LEVELS[2];
+    const L = Object.assign({}, base, { name: 'Team floor', clients: 14, interval: 3.6, steps: [2, 3], trainScale: .75,
+      mix: { regular: 3, lunch: 2, first: 2, rehab: 2 } });
+    const moments = [...new Set(roles.flatMap(r => ROLES[r].unlock.flat()))];
+    tune(L, 2, moments);
+    return L;
+  }
+
+  function beginTeam(d) {
+    if (!SQ) return;
+    const roster = (d.roster || []).filter(x => ROLES[x.role]).slice(0, 8);
+    const me = myPeer();
+    if (!roster.some(x => x.peer === me)) return; // joined after the start: sit this one out
+    const roles = [...new Set(roster.map(x => x.role))];
+    OPPS = [...new Set(roles.flatMap(r => ROLES[r].opps))]; NEEDS = [...new Set(roles.flatMap(r => ROLES[r].needs))];
+    ROLE = Object.assign({}, ROLES[save.role], { quiz: false });
+    FORCE_PORTRAIT = !!d.pt; FORCE_W = d.pt ? null : (+d.w || null);
+    SQ.host = d.host;
+    const L = teamLevel(roles);
+    startLevel(2, { L, round: 3 });
+    const host = d.host === me;
+    G.team = { host, roles, roster, fx: [], fxn: 0, sent: 0, seen: 0, asks: {}, qid: 0, qn: 0, qright: 0 };
+    G.quiz.max = 0;
+    $('shiftName').textContent = `Team floor · Squad ${save.conf.squad}`;
+    ME.role = save.role; ME.peer = me;
+    ME.el.classList.add('mine'); ME.el.insertAdjacentHTML('beforeend', `<span class="tag">You</span>`);
+    G.staff = roster.map(x => {
+      if (x.peer === me) return ME;
+      const s = { x: HOME.x + 30, y: HOME.y, tasks: [], act: null, role: x.role, peer: x.peer, el: document.createElement('div') };
+      s.el.className = 'actor inst mate';
+      s.el.innerHTML = `<div class="act"><i></i></div><div class="token" style="background-image:url('${roleImg(x.role)}')"></div><span class="tag">${SHORT[x.role]}</span>`;
+      aLayer.appendChild(s.el);
+      return s;
+    });
+    if (!host) {
+      G.follow = true; G.nodes = {}; aLayer.classList.add('net');
+      const h = SQ.r.peers().find(p => p.peer === SQ.host); if (h) applySnap(h.presence.snap);
+    }
+  }
+
+  // Host: send a client's question to the player who helped them; only their screen shows it.
+  function askTeam(s, c, Q, k) {
+    const id = ++G.team.qid;
+    G.team.asks[id] = { s, c, k };
+    s.act = { kind: 'talk', dur: 1e9, t: 0, c, m: c.machine };
+    const q = Object.assign({}, Q); delete q.c;
+    if (s === ME) showQuestion(q, ok => resolveAsk(id, ok));
+    else if (SQ) SQ.r.emit('ask', { to: s.peer, id, q }).catch(() => {});
+    setTimeout(() => resolveAsk(id, null), 25000); // unanswered after 25 s: the client moves on
+  }
+  function resolveAsk(id, ok) {
+    const a = G && G.team && G.team.asks[id];
+    if (!a) return;
+    delete G.team.asks[id];
+    if (a.s.act && a.s.act.kind === 'talk') a.s.act = null;
+    if (ok == null) return;
+    G.team.qn++;
+    if (ok) { G.team.qright++; take(a.c, a.k); a.c.pat = Math.min(5, a.c.pat + .5); G.score += 25; }
+    else a.c.pat = Math.max(.5, a.c.pat - .5);
+  }
+
+  // Host: stream the floor about ten times a second.
+  function streamFloor(now) {
+    // Once the round is over, the final result stays in the stream: never overwrite it.
+    if (G.over || now - G.team.sent < 100 || !SQ) return;
+    G.team.sent = now;
+    const cl = G.clients.map(c => {
+      const [cls, bcls, html, lvl] = c.k.split('|');
+      return [c.id, Math.round(c.x), Math.round(c.y), c.face, cls.replace('actor client ', '').replace(' selected', ''), bcls, html, +lvl, Math.round((c.op || 1) * 100),
+        c.state === 'training' ? Math.round(Math.min(1, c.trainT / c.trainDur) * 100) : -1];
+    });
+    const snap = { t: Math.round(G.t), sc: G.dep || 0, sv: G.served, n: G.L.clients, w: G.walkouts, mo: $('moments').textContent,
+      cl, st: G.staff.map(s => [s.peer, Math.round(s.x), Math.round(s.y), s.act ? Math.round(s.act.t / s.act.dur * 100) : -1]), fx: G.team.fx };
+    let json = JSON.stringify(snap);
+    if (json.length > 3800) { cl.forEach(c => { c[6] = c[6].replace(/<span class="who">.*?<\/span>/g, ''); }); json = JSON.stringify(snap); }
+    if (json.length > 3800) { snap.fx = []; }
+    SQ.r.presence({ snap }).catch(() => {});
+  }
+
+  // Squad member: draw the host's floor; taps go back to the host.
+  function applySnap(snap) { if (G && G.follow && snap) G.snap = snap; }
+  function renderFollow() {
+    const S = G.snap; if (!S) return;
+    if (S.end) { if (!G.over) { G.over = true; showTeamDebrief(S.end); } return; }
+    const seen = new Set();
+    for (const [id, x, y, face, cls, bcls, html, lvl, op, ring] of S.cl) {
+      seen.add(id);
+      let n = G.nodes[id];
+      if (!n) {
+        const el = document.createElement('div');
+        el.innerHTML = `<div class="ring"></div><div class="token" style="background-image:url('${A(`img/face/${face}.jpg`)}')"></div><i class="lock"></i><div class="pips">${'<i></i>'.repeat(5)}</div><div class="bubble"></div><span class="badge"></span>`;
+        el.addEventListener('pointerdown', e => { e.stopPropagation(); if (SQ) { SQ.r.emit('tap', { id }).catch(() => {}); sfx('tap'); } });
+        aLayer.appendChild(el);
+        n = G.nodes[id] = { el, bub: el.querySelector('.bubble'), ring: el.querySelector('.ring'), pips: [...el.querySelectorAll('.pips i')], k: '' };
+        el.style.transform = `translate(${x}px,${y}px)`;
+      }
+      n.el.style.transform = `translate(${x}px,${y}px)`;
+      const k = cls + '|' + bcls + '|' + html + '|' + lvl;
+      if (k !== n.k) {
+        n.k = k; n.el.className = 'actor client ' + cls; n.bub.className = 'bubble ' + bcls; n.bub.innerHTML = html;
+        n.pips.forEach((p, i) => p.classList.toggle('on', i < lvl));
+      }
+      n.bub.style.opacity = op < 100 ? (op / 100).toFixed(2) : '';
+      if (ring >= 0) n.ring.style.setProperty('--p', (ring / 100).toFixed(3));
+    }
+    for (const id in G.nodes) if (!seen.has(+id)) { G.nodes[id].el.remove(); delete G.nodes[id]; }
+    for (const [peer, x, y, act] of S.st) {
+      const s = G.staff.find(z => z.peer === peer); if (!s) continue;
+      s.el.style.transform = `translate(${x}px,${y}px)`;
+      s.el.classList.toggle('busy', act >= 0);
+      if (act >= 0) s.el.querySelector('.act i').style.width = act + '%';
+    }
+    for (const [n, x, y, text, cls] of S.fx || []) if (n > G.team.seen) { G.team.seen = n; fx(x, y, text, cls); }
+    const L = G.L, mins = L.start[0] * 60 + L.start[1] + S.t;
+    { const h = wallHTML(Math.max(0, Math.round(+S.sc) || 0)); if (lastScoreH !== h) { lastScoreH = h; $('score').innerHTML = h; } } document.body.classList.add('conf-hud');
+    $('fill').style.width = Math.min(100, S.sv / Math.max(1, S.n) * 100) + '%';
+    $('clock').textContent = `${Math.floor(mins / 60) % 24}:${String(mins % 60).padStart(2, '0')}`;
+    $('served').textContent = `${S.sv}/${S.n}`;
+    $('walkouts').textContent = S.w; $('walkStat').classList.toggle('bad', S.w > 0);
+    $('moments').textContent = S.mo;
+  }
+
+  function hostLost() {
+    G.over = true;
+    showOverlay(`<div class="panel"><div class="body"><span class="pill navy">Team floor</span><h2>The host's phone left</h2>
+      <p>The floor ran on the phone that pressed start. Rejoin your squad and start again.</p>
+      <div class="row"><button class="btn primary" id="tagain">Back to the squad</button></div></div></div>`);
+    $('tagain').addEventListener('click', teamLobby);
+  }
+
+  // Host: the whole squad's result, shared with everyone through the stream.
+  function teamEnd() {
+    const tally = k => G.mom[k] || { o: 0, t: 0 };
+    const sum = keys => keys.reduce((a, k) => [a[0] + tally(k).t, a[1] + tally(k).o], [0, 0]);
+    const R = G.ratings;
+    const end = { simi: sum(OPPS), need: sum(NEEDS), rows: OPPS.concat(NEEDS).filter(k => G.L.moments.includes(k)).map(k => [k, tally(k).t, tally(k).o]),
+      drift: R.filter(x => x.drift).length, n: R.length, w: G.walkouts, roles: G.team.roles, qs: [G.team.qright, G.team.qn],
+      missed: (G.missed || []).slice(-5).map(m => ({ name: String(m.name).slice(0, 20), face: String(m.face).replace(/[^a-z0-9-]/g, ''), what: String(m.what).slice(0, 40) })), mn: (G.missed || []).length };
+    if (SQ) SQ.r.presence({ snap: { end } }).catch(() => {});
+    sfx('cash');
+    showTeamDebrief(end);
+  }
+
+  function showTeamDebrief(e) {
+    const C = save.conf || {}, solo = C.solo, pc = (t, o) => o ? Math.round(t / o * 100) : 0;
+    const row = ([k, t, o]) => `<div class="mrow"><b>${MOMENT[k]}</b><div class="mbar"><i style="width:${pc(t, o)}%"></i></div><span>${o ? `${t} of ${o}` : 'None'}</span></div>`;
+    const opps = e.rows.filter(x => OPPS.includes(x[0])), needs = e.rows.filter(x => !OPPS.includes(x[0]));
+    showOverlay(`<div class="panel">
+      ${hero('celebrate', `<span class="pill">Team floor · Squad ${C.squad}</span><h2>Together</h2>`)}
+      <div class="body">
+        <div class="teamcard"><span>Group ${C.group} · Team ${C.team} · Squad ${C.squad}</span><b>${e.roles.map(r => SHORT[r]).join(' · ')}</b>
+          <div class="tc"><div><strong>${e.simi[0]}/${e.simi[1]}</strong><small>SIMIs</small></div><div><strong>${e.need[0]}/${e.need[1]}</strong><small>Needs</small></div></div>
+          ${e.qs && e.qs[1] ? `<p>Client questions answered well: <b>${e.qs[0]} of ${e.qs[1]}</b></p>` : ''}
+          ${MENTI.code ? `<p>Go to menti.com, enter code <b>${MENTI.code}</b>, and add Squad ${C.squad}'s numbers.</p>` : ''}</div>
+        ${solo ? `<div class="together"><div><small>You, alone</small><strong>${solo.simi}%</strong><small>of SIMIs</small></div><div class="us"><small>Your squad</small><strong>${pc(e.simi[0], e.simi[1])}%</strong><small>of SIMIs</small></div></div>` : ''}
+        ${e.missed ? missedHTML(e.missed, e.mn || e.missed.length) : ''}
+        <h3>SIMIs</h3><div class="mrows opps">${opps.map(row).join('')}</div>
+        <h3>Needs</h3><div class="mrows">${needs.map(row).join('')}</div>
+        <div class="row"><button class="btn primary" id="tagain">Play the team floor again</button><button class="btn" id="all">Back to the start</button></div>
+      </div></div>`);
+    revealDebrief();
+    $('tagain').addEventListener('click', () => { if (SQ) SQ.r.presence({ snap: null }).catch(() => {}); teamLobby(); });
+    $('all').addEventListener('click', () => { leaveSquad(); confSetup(); });
+  }
+
+  // Live republishes restart at the shift list; progress is kept in localStorage.
+  window.claude?.hot?.snapshot?.(() => ({ unlocked: save.unlocked }));
+  const start = () => {
+    // Show the first shift's floor behind the menu so the opening frame looks like the game.
+    G = { li: 0, L: LEVELS[0], t: 0, score: 0, machines: buildMachines(LEVELS[0].machines), clients: [], queue: [], times: [], spawned: 0, cid: 0,
+          selected: null, chain: { kind: null, n: 0 }, walkouts: 0, served: 0, paused: false, over: true, names: NAMES.slice(), mom: {}, ratings: [], tipQ: [], has: () => false };
+    I.el = document.createElement('div'); I.el.className = 'actor inst';
+    I.el.innerHTML = `<div class="act"><i></i></div><div class="token" title="You" style="background-image:url('img/role/${ROLES[save.role] ? save.role : 'es'}.png')"></div>`;
+    aLayer.appendChild(I.el);
+    I.x = HOME.x; I.y = HOME.y;
+    $('targets').textContent = `Goal ${LEVELS[0].goal} · Expert ${LEVELS[0].expert}`;
+    if (location.hash === '#team' && save.conf && save.conf.group) teamLobby();
+    else if (location.hash === '#conference' || SOLO || window.SCORM_START) confSetup(); else menu();
+  };
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+</html>
