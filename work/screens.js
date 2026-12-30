@@ -15,7 +15,7 @@ const route = p => p.route('http://site.test/**', r => { const u = new URL(r.req
   }
   const ctx = await b.newContext({ viewport: { width: +W, height: +H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, screen: { width: 390, height: 844 } });
   const p = await ctx.newPage(); await route(p);
-  await p.addInitScript(() => { try { localStorage.setItem('floor-shift-v2', JSON.stringify({ role: 'ca', unlocked: 9, tips: false })); } catch (e) {} });
+  await p.addInitScript(r => { try { localStorage.setItem('floor-shift-v2', JSON.stringify({ role: r, unlocked: 9, tips: false })); } catch (e) {} }, process.env.ROLE || 'ca');
   await p.goto('http://site.test/'); await p.waitForTimeout(1000);
   await p.screenshot({ path: path.join(OUT, 'home-land.png') });
   await p.goto('http://site.test/index.html#creator'); await p.waitForTimeout(800);
@@ -24,7 +24,7 @@ const route = p => p.route('http://site.test/**', r => { const u = new URL(r.req
   res.go = await p.evaluate(() => { const r = document.getElementById('go').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight]; });
   await p.click('#go'); await p.waitForTimeout(3600);
   let cards = 0, quiz = 0; const t0 = Date.now();
-  while (Date.now() - t0 < 100000 && (cards < 3 || quiz < 1)) {
+  while (Date.now() - t0 < 150000 && (!res.gotIt || quiz < 1)) {
     await p.waitForTimeout(250);
     if (await p.$('#overlay:not([hidden]) .qopt')) {
       quiz++; await p.screenshot({ path: path.join(OUT, `quiz-${quiz}.png`) });
@@ -34,6 +34,7 @@ const route = p => p.route('http://site.test/**', r => { const u = new URL(r.req
       res['quizA' + quiz] = await p.evaluate(() => { const r = document.querySelector('.panel.quiz').getBoundingClientRect(), q = document.getElementById('qback').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(q.bottom), innerHeight]; });
       await p.click('#qback'); continue;
     }
+    if (!res.gotIt && await p.evaluate(() => [...document.querySelectorAll('.fx')].some(f => /got it/i.test(f.textContent)))) { res.gotIt = true; await p.screenshot({ path: path.join(OUT, 'gotit.png') }); }
     if (await p.$('#overlay:not([hidden]) .mrows, #overlay:not([hidden]) #next')) break;
     const card = await p.$('#coachcard');
     if (card) {

@@ -192,6 +192,7 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
 .fx.dim { color: var(--muted); font-weight: 700; font-size: 14px; background: rgba(255,255,255,.85); box-shadow: none; }
 .fx.info { color: var(--kieser-blue); font-size: 15px; }
 .fx.big { font-size: 21px; background: var(--navy); color: var(--white); }
+.fx.long { animation-duration: 3.2s; font-size: 22px; padding: 5px 14px 4px; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, -30%); } 12% { opacity: 1; transform: translate(-50%, -50%); } 75% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -150%); } }
 
 /* Overlays */
@@ -334,6 +335,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 @keyframes coachIn { from { opacity: 0; transform: translate(-50%, -80%); } }
 .coachcard.below { transform: translate(-50%, 0); animation: none; }
 .coachcard.below::after { bottom: auto; top: -10px; border: 9px solid transparent; border-top: 0; border-bottom-color: var(--navy); }
+.shift .rs, .shift.short .rl { display: none; } .shift.short .rs { display: inline; }
+.coachcard.side { transform: translate(0, -50%); animation: none; }
+.coachcard.side.flip { transform: translate(-100%, -50%); }
+.coachcard.side::after { left: -10px; right: auto; top: calc(50% - 9px + var(--ay, 0px)); bottom: auto; margin-left: 0; border: 9px solid transparent; border-left: 0; border-right-color: var(--navy); }
+.coachcard.side.flip::after { left: auto; right: -10px; border: 9px solid transparent; border-right: 0; border-left-color: var(--navy); }
 .tapmark { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--green); border-radius: 50%; pointer-events: none; animation: tapm .55s ease-out forwards; }
 @keyframes tapm { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 .puff { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120,134,148,.55), rgba(120,134,148,0)); pointer-events: none; animation: puff .9s ease-out forwards; }
@@ -527,6 +533,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .hud-right { gap: 12px; justify-content: flex-end; }
   .iconbtn { width: 32px; height: 32px; } .iconbtn svg { width: 15px; height: 15px; }
 }
+@media (max-height: 600px) and (orientation: landscape) and (min-width: 1000px) {
+  .twall { width: 40px; height: 33px; } .stat b { font-size: 20px; } .score { font-size: 22px !important; }
+  .scorebox .bar { height: 4px; }
+}
 @media (min-width: 721px) and (max-width: 900px) and (orientation: portrait) {
   .hud { grid-template-columns: minmax(0, 1fr) auto; }
   .scorebox { grid-row: 2; grid-column: 1 / -1; }
@@ -562,6 +572,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .stage.tiny .desk span { display: none; }
 /* The client question card: on a phone sideways, the question on the left and the answers on the right. */
 .qside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.qnext { align-items: center; }
 @media (max-height: 600px) and (orientation: landscape) {
   .qside { gap: 8px; }
 }
@@ -570,6 +581,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .quiz .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px 16px; align-items: start; }
   .qnext { flex-direction: column; align-items: stretch; gap: 6px; }
   .qnext .qwhy { font-size: 13.5px; line-height: 1.4; }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .splash h1 { font-size: clamp(30px, 12vh, 72px); }
 }
 @media (max-height: 360px) and (orientation: landscape) {
   .splash { gap: 6px !important; padding-block: 8px !important; }
@@ -990,7 +1004,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
   // The width the floor can use: the page width less its side padding (which is smaller on phones turned sideways).
   const roomW = () => Math.max(300, slotEl.clientWidth);
   let W, H, QX, QY0, QDY, DESK, DESKTOP, CHANGE, DOOR, HOME, EXITS, FLOOR, MACH, PORTRAIT = false, TINY = false;
-  let TABS = null; // the room tabs' boxes on the floor, measured when first needed
+  let TABS = null, SIGNS = []; // the room tabs' boxes on the floor, measured when first needed
   const cols = n => Math.max(2, Math.min(5, Math.ceil(n / 2))); // two rows across where possible: 4 = 2x2, 6 = 3x2, 8 = 4x2, 10 = 5x2
   // The floor's size for n machines on this screen: { H, W, tiny }. A phone turned sideways gets a shorter
   // floor (300 to 440 high) drawn bigger, with larger words; a short laptop window keeps the laptop floor.
@@ -998,7 +1012,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     const rows = Math.ceil(n / cols(n));
     if (!FORCE_W && isShort()) {
       const want = Math.round(Math.max(300, Math.min(440, availH() * 1.12)));
-      const phone = Math.min(screen.width || 9999, screen.height || 9999) < 500 || roomW() < 1000;
+      const phone = Math.min(screen.width || 9999, screen.height || 9999) < 500 || (roomW() < 1000 && matchMedia('(pointer: coarse)').matches);
       if (want < 440 && phone) { const h = Math.max(want, 46 + rows * 127); return { H: h, W: idealW(h, true), tiny: true }; }
       const h = Math.max(440, 50 + rows * 178); return { H: h, W: idealW(h, false), tiny: false };
     }
@@ -1050,7 +1064,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     }
     stage.classList.toggle('portrait', PORTRAIT);
     stage.classList.toggle('tiny', TINY);
-    TABS = null;
+    TABS = null; SIGNS = [];
     const unc = c => { c.bw = 0; c.dx = c.dy = c.sx = c.aa = c.ox = c.oy = null; };
     if (G && G.clients) { G.clients.forEach(unc); if (G.hold) G.hold.w = 0; }
     if (G && G.nodes) Object.values(G.nodes).forEach(unc);
@@ -1150,9 +1164,11 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     for (const c of G.clients) {
       const i = c.machine ? G.machines.indexOf(c.machine) : -1;
       if (i >= 0 && Math.hypot(c.x - oldSeats[i].x, c.y - oldSeats[i].y) < 3) { c.x = c.machine.seat.x; c.y = c.machine.seat.y; }
+      else if (c.x < 0) c.y = (CHANGE.spots[c.room] || CHANGE.spots[0]).y; // in a changing room: their own tab
       else { c.x = mapX(c.x); c.y = mapY(c.y); }
       if (c.walk) {
         if (c.state === 'toMachine' && c.machine) { c.walk.x = c.machine.seat.x; c.walk.y = c.machine.seat.y; }
+        else if (c.walk.x < 0) c.walk.y = (CHANGE.spots[c.room] || CHANGE.spots[0]).y;
         else { c.walk.x = mapX(c.walk.x); c.walk.y = mapY(c.walk.y); }
       }
     }
@@ -1160,7 +1176,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     for (const s of (G.staff || [ME])) { s.x = mapX(s.x); s.y = mapY(s.y); }
     fit();
   }
-  window.addEventListener('resize', () => { fit(); refitLayout(); });
+  window.addEventListener('resize', () => { fit(); refitLayout(); $('shiftName').classList.remove('short'); });
 
   // Sound
   let actx = null, soundOn = true;
@@ -1212,7 +1228,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     while (recentFx.some(f => Math.abs(f.x - x) < 120 && Math.abs(f.y - y) < 34)) y -= 36;
     recentFx.push({ x, y, t: now });
     d.style.left = x + 'px'; d.style.top = y + 'px';
-    fxLayer.appendChild(d); setTimeout(() => d.remove(), 1700);
+    fxLayer.appendChild(d); setTimeout(() => d.remove(), /\blong\b/.test(cls) ? 3300 : 1700);
   }
 
   // ---------- Level state ----------
@@ -1265,7 +1281,9 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     requestAnimationFrame(() => requestAnimationFrame(() => refitLayout()));
     I.el.innerHTML = `<div class="act"><i></i></div><div class="token" title="You" style="background-image:url('img/role/${ROLES[save.role] ? save.role : 'es'}.png')"></div>`;
     aLayer.appendChild(I.el);
-    $('shiftName').textContent = `${G.conf ? (G.conf === 1 ? 'Warm-up' : 'The rush') : L.name} · ${ROLE.name}`;
+    const rk = Object.keys(ROLES).find(k => ROLES[k] === ROLE);
+    $('shiftName').classList.remove('short');
+    $('shiftName').innerHTML = `${G.conf ? (G.conf === 1 ? 'Warm-up' : 'The rush') : esc(L.name)} · <span class="rl">${ROLE.name}</span><span class="rs">${SHORT[rk] || ROLE.name}</span>`;
     $('targets').textContent = `Goal ${L.goal} · Expert ${L.expert}`;
     $('goalMark').style.left = (L.goal / L.expert * 100) + '%';
     hideOverlay();
@@ -1297,7 +1315,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
       if (c.state !== 'entering') return;
       c.state = 'checkin'; c.waitT = 1.2; c.padlock = true;
       if (type === 'first') offerTimed(c, 'tour', G.L.helloW);
-      if (G.has('desk') && Math.random() < { regular: .2, lunch: .25, first: .4, rehab: .3 }[type]) {
+      if (G.has('desk') && (Math.random() < { regular: .2, lunch: .25, first: .4, rehab: .3 }[type] || owed(c, 'desk'))) {
         c.state = 'needDesk'; c.deskIssue = pick(DESK_ISSUES); offer(c, 'desk');
       }
     } };
@@ -1308,12 +1326,14 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     c.timed[k] = dur; (c.timedMax = c.timedMax || {})[k] = dur; offer(c, k);
   }
   const clinical = c => c.type === 'first' || c.type === 'rehab';
+  // Warm-up: the discipline's need moment is promised on the splash and coached, so make sure it comes up.
+  const owed = (c, k) => G.conf === 1 && !G.team && c.id >= 2 && !(G.mom[k] && G.mom[k].o);
 
   // On reaching a machine: any checks before training, then setup or straight into the set.
   function afterSeat(c) {
     if (c.step === 0 && G.has('bp') && clinical(c) && !c.bpDone) { c.state = 'needBP'; offer(c, 'bp'); return; }
     if (c.step === 0 && G.has('letest') && c.type === 'rehab' && !c.leDone) { c.state = 'needLE'; offer(c, 'letest'); return; }
-    if (G.has('setup') && Math.random() < c.T.needSetup) { c.state = 'needSetup'; c.setupItem = pick(SETUP[c.machine.code] || [['']])[0]; offer(c, 'setup'); }
+    if (G.has('setup') && (Math.random() < c.T.needSetup || owed(c, 'setup'))) { c.state = 'needSetup'; c.setupItem = pick(SETUP[c.machine.code] || [['']])[0]; offer(c, 'setup'); }
     else beginSet(c);
   }
 
@@ -1403,7 +1423,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
 
   function step(e, tgt, speed, dt) {
     const dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx, dy), s = speed * dt;
-    if (d <= s) { e.x = tgt.x; e.y = tgt.y; return true; }
+    if (d <= Math.max(s, 0)) { e.x = tgt.x; e.y = tgt.y; return true; }
     e.x += dx / d * s; e.y += dy / d * s; return false;
   }
 
@@ -1420,7 +1440,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
         if ((c.waitT -= dt) <= 0) {
           // Health check questions happen at reception, before the session starts: they wait there until you see them.
           // Only some clients need health check questions: mostly first visits and physio referrals.
-          if (G.has('health') && !c.healthDone && Math.random() < { first: .6, rehab: .5, regular: .15, lunch: .1 }[c.type]) {
+          if (G.has('health') && !c.healthDone && (Math.random() < { first: .6, rehab: .5, regular: .15, lunch: .1 }[c.type] || owed(c, 'health'))) {
             c.healthDone = true; c.state = 'needHealth'; offer(c, 'health');
             G.queue.push(c); layoutQueue();
           } else toChange(c, 'changeIn');
@@ -1790,7 +1810,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
   function coachDone() {
     const k = G.hold.k; G.hold = null; G.coached.push(k);
     ['coachring', 'coachcard'].forEach(id => $(id) && $(id).remove());
-    if (G.coached.length >= 3) setTimeout(() => G && !G.over && fx(W / 2, 110, 'You’ve got it', 'pts', 'The rest is up to you'), 900);
+    if (G.coached.length >= 3) G.gotIt = G.t + .9;
   }
 
   function onClient(c) {
@@ -1852,11 +1872,19 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
         while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
         return { x0: x, y0: y, w: t.offsetWidth, h: t.offsetHeight, wt: .3 };
       }).filter(t => t.w);
+      SIGNS = ['desk', 'board'].map((id, i) => {
+        const t = $(id); let x = 0, y = 0, e = t;
+        while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+        return { x0: x, y0: y, w: t.offsetWidth, h: t.offsetHeight, wt: i ? .15 : .3 };
+      }).filter(t => t.w);
     }
-    const list = [], faces = [];
+    const list = [], faces = [], now = performance.now();
     for (const c of nodes) {
-      // Faces of clients standing still (not walkers passing by, which would make bubbles twitch), with their pips.
-      if (c.x > 0 && c.px != null && Math.abs(c.x - c.px) + Math.abs(c.y - c.py) < .5) faces.push({ x0: c.x - 24, y0: c.y - 24, w: 48, h: 56, wt: .6 });
+      // Faces of clients who have stood still for a quarter second (not walkers passing by, which would make bubbles
+      // twitch; a squad member's screen gets positions only about every 100 ms), with their pips.
+      if (c.px == null || Math.abs(c.x - c.px) + Math.abs(c.y - c.py) >= .5) c.mt = now;
+      c.still = c.x > 0 && now - c.mt > 250;
+      if (c.still) faces.push({ x0: c.x - 24, y0: c.y - 24, w: 48, h: 56, wt: .6 });
       if (!c.html) { if (c.z) { c.z = ''; c.el.style.zIndex = ''; } continue; }
       if (!c.bw) { c.bw = c.bub.offsetWidth; c.bh = c.bub.offsetHeight; }
       if (!c.bw) continue;
@@ -1891,7 +1919,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
           if (c.x - 27 - b.w >= 4) tries.push([c.x - 27 - b.w, yb, 36, 0]);
         }
       }
-      const obst = b.room ? placed : placed.concat(faces, TABS);
+      const obst = b.room ? placed : placed.concat(faces, TABS, SIGNS);
       for (const [x0, y0, mv, tail] of tries.slice()) {
         for (const o of obst) {
           if (!(x0 < o.x0 + o.w - 3 && o.x0 < x0 + b.w - 3)) continue;
@@ -1941,12 +1969,37 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     if (!card || !ring) return;
     if (!h.w) { h.w = card.offsetWidth; h.h = card.offsetHeight; }
     ring.style.left = c.x + 'px'; ring.style.top = c.y + 'px';
+    const w = h.w, hh = h.h, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, c.x));
     const tip = Math.min(c.html && c.bTop != null ? c.bTop : c.y - 40, c.y - 40) - 12;
-    const below = tip - h.h < 2 && c.y + 44 + h.h <= H - 2;
-    const x = Math.max(h.w / 2 + 6, Math.min(W - h.w / 2 - 6, c.x));
-    card.classList.toggle('below', below);
-    card.style.left = x + 'px'; card.style.top = (below ? c.y + 44 : Math.max(h.h + 12, tip)) + 'px';
-    card.style.setProperty('--ax', Math.round(Math.max(-(h.w / 2 - 20), Math.min(h.w / 2 - 20, c.x - x))) + 'px');
+    const ys = Math.max(4, Math.min(H - 4 - hh, c.y - hh / 2));
+    // Spots as [name, x0, y0, preference]; above is first choice, as long as it fits.
+    const spots = [['above', x - w / 2, tip - hh - 2, 0], ['right', c.x + 50, ys, 500], ['below', x - w / 2, c.y + 44, 700], ['left', c.x - 50 - w, ys, 900]]
+      .filter(t => t[1] >= 2 && t[1] + w <= W - 2 && t[2] >= 2 && t[2] + hh + (t[0] === 'below' ? 10 : 0) <= H - 2);
+    const obst = TABS.concat(SIGNS);
+    for (const o of G.clients) {
+      if (o === c) obst.push({ x0: c.x - 30, y0: c.y - 30, w: 60, h: 64, wt: 3 }); // never the client being taught
+      else if (o.still) obst.push({ x0: o.x - 24, y0: o.y - 24, w: 48, h: 56, wt: .8 });
+      if (o.html && !o.hid && o.bw && o.ox != null) obst.push({ x0: o.x + o.ox, y0: o.y + o.oy, w: o.bw, h: o.bh, wt: o === c ? 3 : 1 });
+    }
+    for (const s of (G.staff || [ME])) obst.push({ x0: s.x - 24, y0: s.y - 24, w: 48, h: 48, wt: .5 });
+    let best = null, bestS = Infinity;
+    for (const t of spots) {
+      let sc = t[3] - (t[0] === h.spot ? 1500 : 0); // keep the spot it has unless another is clearly better
+      for (const o of obst) sc += (o.wt || 1) * Math.max(0, Math.min(t[1] + w, o.x0 + o.w) - Math.max(t[1], o.x0)) * Math.max(0, Math.min(t[2] + hh, o.y0 + o.h) - Math.max(t[2], o.y0));
+      if (sc < bestS) { bestS = sc; best = t; }
+    }
+    if (!best) best = ['above', x - w / 2, Math.max(2, tip - hh - 2), 0];
+    h.spot = best[0];
+    card.classList.toggle('below', best[0] === 'below');
+    card.classList.toggle('side', best[0] === 'right' || best[0] === 'left');
+    card.classList.toggle('flip', best[0] === 'left');
+    if (best[0] === 'above' || best[0] === 'below') {
+      card.style.left = x + 'px'; card.style.top = (best[0] === 'below' ? c.y + 44 : best[2] + hh + 2) + 'px';
+      card.style.setProperty('--ax', Math.round(Math.max(-(w / 2 - 20), Math.min(w / 2 - 20, c.x - x))) + 'px');
+    } else {
+      card.style.left = (best[0] === 'right' ? best[1] : best[1] + w) + 'px'; card.style.top = (best[2] + hh / 2) + 'px';
+      card.style.setProperty('--ay', Math.round(Math.max(-(hh / 2 - 14), Math.min(hh / 2 - 14, c.y - best[2] - hh / 2))) + 'px');
+    }
   }
   function renderClient(c) {
     c.el.style.transform = `translate(${c.x}px,${c.y}px)`;
@@ -2051,7 +2104,10 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     $('walkouts').textContent = G.walkouts;
     $('moments').textContent = `${count(Object.fromEntries(OPPS.map(k => [k, (G.mom[k] || {}).t])), OPPS)}/${count(Object.fromEntries(OPPS.map(k => [k, (G.mom[k] || {}).o])), OPPS)}`;
     $('walkStat').classList.toggle('bad', G.walkouts > 0);
+    const sn = $('shiftName'), tn = performance.now();
+    if (tn - shiftChk > 500) { shiftChk = tn; if (!sn.classList.contains('short') && sn.scrollWidth > sn.clientWidth + 1) sn.classList.add('short'); }
   }
+  let shiftChk = 0;
 
   // ---------- Loop ----------
   let last = performance.now();
@@ -2064,7 +2120,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
   const onTurn = () => { if (!upright.matches && G && G.paused && G.autoPaused && !G.over) resume(); };
   if (upright.addEventListener) upright.addEventListener('change', onTurn); else if (upright.addListener) upright.addListener(onTurn);
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; // never negative: a resume can stamp `last` after this frame's time
     const onfloor = !!(G && !G.over), playing = onfloor && !G.follow && !G.team;
     if (onfloor !== inplay) { inplay = onfloor; document.body.classList.toggle('inplay', onfloor); }
     document.body.classList.toggle('teamplay', onfloor && !playing);
@@ -2073,6 +2129,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
     if (G && !G.paused && !G.over && !G.follow && !G.hold) coachTick();
     if (G && !G.paused && !G.over && !G.follow && !G.hold) {
       G.t += dt;
+      if (G.gotIt && G.t >= G.gotIt) { G.gotIt = 0; fx(W / 2, Math.round(H * .3), 'You’ve got it', 'pts long', 'The rest is up to you'); }
       while (G.spawned < G.L.clients && G.t >= G.times[G.spawned]) { G.spawned++; spawnClient(); }
       // Whoever has waited longest gets the next machine that frees up.
       G.queue.slice().forEach(c => { if (c.state === 'waiting') findMachine(c); });
@@ -2582,7 +2639,7 @@ body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: 
   function startTeam() {
     const ps = squadPeers(); if (!ps.length || !SQ) return;
     const roster = ps.map(p => ({ peer: p.peer, role: p.presence.role }));
-    SQ.r.emit('start', { host: myPeer(), roster, pt: PORTRAIT, w: PORTRAIT ? null : H < 600 ? Math.round(Math.max(960, Math.min(2000, 600 * roomW() / availH()))) : W }).catch(() => {});
+    SQ.r.emit('start', { host: myPeer(), roster, pt: PORTRAIT, w: PORTRAIT ? null : Math.round(Math.max(960, Math.min(2000, 600 * roomW() / availH()))) }).catch(() => {});
   }
 
   function teamLevel(roles) {
