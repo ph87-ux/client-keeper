@@ -29,7 +29,7 @@
   --c-rehab: #227A5C;
   --display: "Frutiger Ultra Black", "Frutiger", Arial, sans-serif;
   --sans: "Frutiger", Arial, Helvetica, sans-serif;
-  --cond: "Frutiger Condensed", "Arial Narrow", Arial, sans-serif;
+  --cond: "Frutiger Condensed", "Avenir Next Condensed", "Arial Narrow", Arial, sans-serif;
   --page: #001A30;
   color-scheme: light;
 }
@@ -89,9 +89,9 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
   box-shadow: inset 0 0 140px rgba(90,58,18,.28); }
 .reception { position: absolute; left: 0; top: 0; width: 176px; height: 100%; background: var(--stone); border-right: 3px solid var(--navy-100); z-index: 1;
   background-image: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 40%), linear-gradient(rgba(0,45,82,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,45,82,.025) 1px, transparent 1px); background-size: auto, 120px 120px, 120px 120px; }
-.desk { position: absolute; left: 18px; top: 16px; width: 88px; height: 66px; border-radius: 8px; background: var(--navy); border-top: 10px solid var(--white); box-shadow: 0 0 0 1px var(--navy-100), 0 4px 10px rgba(0,45,82,.18); display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 10px; }
+.desk { position: absolute; left: 14px; top: 16px; width: 98px; height: 66px; border-radius: 8px; background: var(--navy); border-top: 10px solid var(--white); box-shadow: 0 0 0 1px var(--navy-100), 0 4px 10px rgba(0,45,82,.18); display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 10px; }
 .desk img { height: 18px; width: auto; align-self: flex-start; }
-.desk span { font-family: var(--cond); font-weight: 700; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--light-blue); }
+.desk span { font-family: var(--cond); font-weight: 700; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--light-blue); }
 .spot { display: none; }
 .board { position: absolute; z-index: 2; width: 120px; height: 96px; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 7px 8px; padding: 0 9px; border-radius: 3px;
   border: 4px solid transparent; background: linear-gradient(#2C3135, #1E2225) padding-box, linear-gradient(135deg, #EEF1F3, #9AA3AA 35%, #DCE0E3 55%, #858E95) border-box; box-shadow: 0 6px 14px rgba(20,24,28,.35); }
@@ -101,7 +101,7 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
 .stage.portrait .board { width: 85px; height: 68px; padding: 0 6px; gap: 5px 5px; border-width: 3px; }
 .door { position: absolute; left: 60px; bottom: 0; width: 96px; height: 12px; display: flex; gap: 4px; padding: 0 4px; background: var(--navy); border-radius: 6px 6px 0 0; }
 .door i { flex: 1; margin-top: 3px; background: linear-gradient(180deg, #CCE4F5, #9CC7E6); border-radius: 2px 2px 0 0; }
-.door span { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-family: var(--cond); font-weight: 900; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #6B7C8C; }
+.door span { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-family: var(--cond); font-weight: 900; font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: #6B7C8C; }
 .door-label { position: absolute; left: 60px; bottom: 14px; width: 90px; text-align: center; font-family: var(--cond); font-weight: 700; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 
 /* Machines: the real machine photo, with a navy code plate like the sign on its tower */
@@ -147,12 +147,12 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
 .client.crit .pips { animation: blink .5s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .3; } }
 .client.calm .pips { display: none; }
-.bubble { position: absolute; left: 0; bottom: 27px; transform: translateX(calc(-50% + var(--dx, 0px))); white-space: nowrap; padding: 4px 9px 3px; border-radius: 6px; background: var(--white); color: var(--navy); font-family: var(--cond); font-weight: 900; font-size: 17px; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,30,55,.25); pointer-events: auto; cursor: pointer; z-index: 3; }
+.bubble { position: absolute; left: 0; bottom: 27px; transform: translate(calc(-50% + var(--dx, 0px)), var(--dy, 0px)); white-space: nowrap; padding: 4px 9px 3px; border-radius: 6px; background: var(--white); color: var(--navy); font-family: var(--cond); font-weight: 900; font-size: 17px; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,30,55,.25); pointer-events: auto; cursor: pointer; z-index: 3; }
 .bubble:empty { display: none; }
 .bubble.ask { background: var(--navy); color: var(--white); }
 .bubble.opp { background: rgba(169,225,84,.88); color: var(--navy); font-size: 13px; font-weight: 700; padding: 3px 7px 2px; box-shadow: none; transition: opacity .4s linear; }
 .bubble.ask { font-size: 18px; padding: 5px 11px 4px; box-shadow: 0 0 0 3px var(--white), 0 3px 10px rgba(0,30,55,.45); animation: pop .5s ease-in-out infinite alternate; }
-.bubble.app::before { content: ""; display: inline-block; width: 7px; height: 11px; margin-right: 6px; border: 2px solid currentColor; border-radius: 2px; vertical-align: -1px; }
+.bubble.phone::before { content: ""; display: inline-block; width: 7px; height: 11px; margin-right: 6px; border: 2px solid currentColor; border-radius: 2px; vertical-align: -1px; }
 .bubble .hi { display: block; margin: -1px 0 3px; padding: 1px 6px; border-radius: 40px; background: var(--green); color: var(--navy); font-size: 12px; }
 .bubble.key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border: 2px solid currentColor; border-radius: 50%; vertical-align: 0; }
 .client .badge { position: absolute; left: 8px; top: -28px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--kieser-blue); color: var(--white); font-family: var(--cond); font-weight: 900; font-size: 14px; display: none; align-items: center; justify-content: center; z-index: 4; box-shadow: 0 0 0 2px var(--white); }
@@ -165,12 +165,14 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
 .client .badge { left: 10px; top: -33px; }
 .bubble.alert { background: var(--warn); color: var(--white); animation: pop .6s ease-in-out infinite alternate; }
 .bubble.quiet { font-weight: 700; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.bubble.side { left: 29px; bottom: auto; top: -16px; transform: none; text-align: left; }
+.bubble.side { left: 29px; bottom: auto; top: -16px; transform: translate(var(--sx, 0px), var(--dy, 0px)); text-align: left; }
+.bubble.side.flip { left: auto; right: 29px; }
 .bubble.ask .who { color: var(--light-blue); }
 .bubble .who { display: block; font-family: var(--sans); font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--muted); }
-@keyframes pop { to { transform: translateX(calc(-50% + var(--dx, 0px))) translateY(-3px); } }
+@keyframes pop { to { transform: translate(calc(-50% + var(--dx, 0px)), calc(var(--dy, 0px) - 3px)); } }
 
-.inst { z-index: 5; pointer-events: none; }
+.inst { z-index: 4; pointer-events: none; }
+.client { z-index: 2; } /* a client with a moment or a need (z 5-6) draws over the clinician walking past; waiting and timer bubbles (z 3) under */
 .inst .token { left: -22px; top: -22px; width: 44px; height: 44px; background: var(--navy) center / 92% no-repeat; border: 3px solid var(--green); cursor: default; box-shadow: 0 0 0 2px var(--white), 0 6px 14px rgba(0,30,55,.4); }
 .inst .act { position: absolute; left: -23px; top: -33px; width: 46px; height: 8px; border-radius: 4px; background: var(--white); box-shadow: 0 0 0 1px var(--navy-100); overflow: hidden; display: none; }
 .inst .act i { display: block; height: 100%; width: 0; background: var(--navy); }
@@ -186,6 +188,7 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box
 .fx.dim { color: var(--muted); font-weight: 700; font-size: 14px; background: rgba(255,255,255,.85); box-shadow: none; }
 .fx.info { color: var(--kieser-blue); font-size: 15px; }
 .fx.big { font-size: 21px; background: var(--navy); color: var(--white); }
+.fx.long { animation-duration: 3.2s; font-size: 22px; padding: 5px 14px 4px; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, -30%); } 12% { opacity: 1; transform: translate(-50%, -50%); } 75% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -150%); } }
 
 /* Overlays */
@@ -204,16 +207,14 @@ html, body { overflow: hidden; height: 100%; margin: 0; }
   .scorebox { gap: 3px; } .bar { height: 4px; }
   .stage-wrap { border-radius: 10px; }
   .splash { gap: 12px; padding: 3vh max(24px, env(safe-area-inset-left, 0px)) 3vh max(28px, 6vw); }
-  .splash { justify-content: center; gap: 8px !important; padding-block: 12px !important; }
+  .splash { justify-content: safe center; gap: 8px !important; padding-block: 12px !important; }
   .splash .logo { display: none; }
   .splash h1 { font-size: clamp(28px, 9vh, 44px); }
   .splash .pill { font-size: 11px; } .splash p { font-size: 15px; } .splash .btn.primary { font-size: 16px; padding: 11px 24px; }
   .splash .moments { gap: 6px; } .splash .moments span { font-size: 12px; padding: 3px 10px 3px 3px; } .splash .moments img { width: 22px; height: 22px; }
   .splash .dep b { font-size: 48px; } .splash .dep span { font-size: 14px; }
 } /* nothing on the page scrolls; screens between rounds scroll inside themselves if they must */
-.rotate-hint { display: none; }
-@media (orientation: portrait) and (max-width: 700px) { .rotate-hint { display: block; text-align: center; font-family: var(--cond); font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--green); padding: 8px 0 0; } }
-.splash { position: relative; flex: 1; align-self: stretch; width: 100%; box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 6vh max(28px, 7vw); color: var(--white); background: var(--navy) center / cover no-repeat; animation: splashIn .5s ease-out; }
+.splash { position: relative; flex: 1 0 auto; align-self: stretch; width: 100%; box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; justify-content: safe center; gap: 22px; padding: 6vh max(28px, 7vw); color: var(--white); background: var(--navy) center / cover no-repeat; animation: splashIn .5s ease-out; }
 .splash::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,26,48,.96) 0%, rgba(0,26,48,.82) 38%, rgba(0,26,48,.25) 75%, rgba(0,26,48,.1) 100%); }
 .splash > * { position: relative; max-width: 620px; }
 .splash .logo { height: 26px; width: auto; align-self: flex-start; }
@@ -321,13 +322,20 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .coin { position: fixed; z-index: 30; width: 26px; height: 13px; margin: -6px 0 0 -13px; pointer-events: none; border-radius: 3px; background: linear-gradient(180deg, #C8EE8E, #A9E154 45%, #7FB83A); box-shadow: 0 0 0 2px var(--white), 0 4px 14px rgba(169,225,84,.6); }
 .score.bump { animation: bump .35s ease-out; }
 @keyframes bump { 40% { transform: scale(1.18); color: var(--green); } }
-.coachring { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 4px solid var(--green); box-shadow: 0 0 0 4px rgba(0,45,82,.55), 0 0 24px rgba(169,225,84,.8); pointer-events: none; animation: coachP 1s ease-in-out infinite; }
+.coachring { position: absolute; z-index: 1; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 4px solid var(--green); box-shadow: 0 0 0 4px rgba(0,45,82,.55), 0 0 24px rgba(169,225,84,.8); pointer-events: none; animation: coachP 1s ease-in-out infinite; }
 @keyframes coachP { 50% { transform: scale(1.18); } }
 .coachcard { position: absolute; transform: translate(-50%, -100%); pointer-events: none; background: var(--navy); color: var(--white); border-radius: 12px; padding: 10px 16px 9px; box-shadow: 0 0 0 3px var(--green), 0 10px 24px rgba(0,26,48,.45); text-align: center; white-space: nowrap; animation: coachIn .3s ease-out; }
 .coachcard b { display: block; font-family: var(--cond); font-weight: 900; font-size: 22px; letter-spacing: .02em; text-transform: uppercase; }
 .coachcard span { display: block; font-size: 13px; color: var(--light-blue); margin-top: 2px; }
-.coachcard::after { content: ""; position: absolute; left: 50%; bottom: -10px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: var(--navy); }
+.coachcard::after { content: ""; position: absolute; left: calc(50% + var(--ax, 0px)); bottom: -10px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: var(--navy); }
 @keyframes coachIn { from { opacity: 0; transform: translate(-50%, -80%); } }
+.coachcard.below { transform: translate(-50%, 0); animation: none; }
+.coachcard.below::after { bottom: auto; top: -10px; border: 9px solid transparent; border-top: 0; border-bottom-color: var(--navy); }
+.shift .rs, .shift.short .rl { display: none; } .shift.short .rs { display: inline; }
+.coachcard.side { transform: translate(0, -50%); animation: none; }
+.coachcard.side.flip { transform: translate(-100%, -50%); }
+.coachcard.side::after { left: -10px; right: auto; top: calc(50% - 9px + var(--ay, 0px)); bottom: auto; margin-left: 0; border: 9px solid transparent; border-left: 0; border-right-color: var(--navy); }
+.coachcard.side.flip::after { left: auto; right: -10px; border: 9px solid transparent; border-right: 0; border-left-color: var(--navy); }
 .tapmark { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--green); border-radius: 50%; pointer-events: none; animation: tapm .55s ease-out forwards; }
 @keyframes tapm { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 .puff { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120,134,148,.55), rgba(120,134,148,0)); pointer-events: none; animation: puff .9s ease-out forwards; }
@@ -419,13 +427,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .client.padlock .lock { display: block; }
 .client .lock { left: 12px; top: 8px; }
 .changing { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 8px; }
-.changing b { display: flex; align-items: center; gap: 6px; width: 104px; height: 28px; padding: 0 8px 0 6px; box-sizing: border-box; border-radius: 0 8px 8px 0;
+.changing b { display: flex; align-items: center; gap: 6px; width: 116px; height: 28px; padding: 0 8px 0 6px; box-sizing: border-box; border-radius: 0 8px 8px 0;
   background: linear-gradient(180deg, #2E4459, #22374B); box-shadow: 0 0 0 1.5px #1A2D40, 0 3px 8px rgba(0,30,55,.25);
-  font-family: var(--cond); font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: #CCE4F5; white-space: nowrap; }
+  font-family: var(--cond); font-weight: 700; font-size: 12.5px; line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: #CCE4F5; white-space: nowrap; }
 .changing b::before { content: ""; flex: none; width: 0; height: 0; border: 5px solid transparent; border-right: 6px solid var(--green); border-left: 0; }
-.bubble.edgeL { left: 34px; }
-.bubble.edgeL::after { left: 12px !important; }
-.bubble:not(.side)::after { content: ""; position: absolute; left: calc(50% - 5px); bottom: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 0 0 2px 0; z-index: -1; }
+.bubble:not(.side)::after { content: ""; position: absolute; left: calc(50% - 5px + var(--ax, 0px)); opacity: var(--aa, 1); bottom: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 0 0 2px 0; z-index: -1; }
 .quiz .body { gap: 14px; }
 .asker { display: flex; align-items: flex-start; gap: 14px; }
 .asker .face { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; flex: 0 0 92px; box-shadow: 0 0 0 3px var(--green), 0 8px 20px rgba(0,30,55,.25); animation: faceIn .35s ease-out; }
@@ -507,11 +513,107 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .qopts { gap: 6px; } .qopt { padding: 8px 12px; font-size: 14px; }
   .quiz .row .btn { padding: 8px 18px; font-size: 15px; }
 }
+/* Phones sideways: one slim scoreboard row (round, trust, progress, clock, SIMIs, walked), so the floor gets the height. */
+@media (max-height: 600px) and (orientation: landscape) {
+  .hud { grid-template-columns: minmax(0, 1fr) max-content auto; gap: 12px; padding: 2px 4px 2px 10px; border-radius: 10px; position: relative; }
+  .hudname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hudname > div:last-child { min-width: 0; }
+  .brandrow img { height: 12px; } .brand { font-size: 15px; }
+  .shift { font-size: 12px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .scorebox { flex-direction: row; align-items: center; gap: 10px; min-width: max-content; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.16); }
+  .scoreline { flex: none; }
+  .scorebox .bar { position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 2px; }
+  .score { min-height: 0 !important; } .score small { font-size: 10px; } .twall { width: 28px; height: 23px; }
+  .stat { flex-direction: row; align-items: baseline; gap: 4px; }
+  .stat b { font-size: 18px; } .stat span { font-size: 10px; opacity: .9; }
+  .hud-right { gap: 12px; justify-content: flex-end; }
+  .iconbtn { width: 32px; height: 32px; } .iconbtn svg { width: 15px; height: 15px; }
+}
+@media (max-height: 600px) and (orientation: landscape) and (min-width: 1000px) {
+  .twall { width: 40px; height: 33px; } .stat b { font-size: 20px; } .score { font-size: 22px !important; }
+  .scorebox .bar { height: 4px; }
+}
+@media (min-width: 721px) and (max-width: 900px) and (orientation: portrait) {
+  .hud { grid-template-columns: minmax(0, 1fr) auto; }
+  .scorebox { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-height: 600px) and (orientation: landscape) and (max-width: 899px) {
+  .hudname .brand { display: none; }
+}
+@media (max-height: 600px) and (orientation: landscape) and (max-width: 760px) {
+  .hudname .brandrow { display: none; }
+  .hud-right { gap: 9px; }
+}
+/* Phones sideways (the short floor): bigger words on the floor, code tags on the machines, a compact reception. */
+.stage.tiny .bubble { font-size: 18px; }
+.stage.tiny .bubble.ask { font-size: 19px; }
+.stage.tiny .bubble.opp, .stage.tiny .bubble.quiet { font-size: 15.5px; }
+.stage.tiny .bubble .who, .stage.tiny .bubble .hi { font-size: 14px; }
+.stage.tiny .bubble.side { font-size: 16px; }
+.stage.tiny .bubble.side .wf, .stage.tiny .bubble.side .who { display: none; }
+.stage.tiny .bubble.side b::before { content: "→ "; }
+.stage.tiny .machine .plate { right: auto; padding: 0 10px; }
+.stage.tiny .machine .plate b { font-size: 27px; }
+.stage.tiny .machine .plate span { display: none; }
+.stage.tiny .machine .badge { font-size: 16px; min-width: 26px; height: 26px; border-radius: 13px; }
+.stage.tiny .coachcard b { font-size: 21px; }
+.stage.tiny .coachcard span { font-size: 15px; }
+.stage.tiny .fx { font-size: 19px; } .stage.tiny .fx small { font-size: 14px; }
+.stage.tiny .qchips { width: 250px; } .stage.tiny .qchips button { font-size: 15.5px; }
+.stage.tiny .board { width: 76px; height: 50px; padding: 0 5px; gap: 3px 5px; border-width: 3px; }
+.stage.tiny .changing { gap: 6px; }
+.stage.tiny .changing b { width: 114px; height: 26px; font-size: 12.5px; }
+.stage.tiny .desk { left: auto; right: 4px; width: 54px; height: 34px; border-top-width: 6px; padding: 0; align-items: center; justify-content: center; }
+.stage.tiny .desk img { height: 12px; align-self: center; }
+.stage.tiny .desk span { display: none; }
+/* The client question card: on a phone sideways, the question on the left and the answers on the right. */
+.qside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.qnext { align-items: center; }
+@media (max-height: 600px) and (orientation: landscape) {
+  .qside { gap: 8px; }
+}
+@media (max-height: 600px) and (orientation: landscape) and (min-width: 560px) {
+  .quiz { width: min(880px, 100%); }
+  .quiz .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px 16px; align-items: start; }
+  .qnext { flex-direction: column; align-items: stretch; gap: 6px; }
+  .qnext .qwhy { font-size: 13.5px; line-height: 1.4; }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .splash h1 { font-size: clamp(30px, 12vh, 72px); }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .splash { gap: 6px !important; padding-block: 8px !important; }
+  .splash h1 { font-size: clamp(24px, 10vh, 34px); }
+  .splash p { font-size: 13.5px; line-height: 1.35; }
+  .splash .moments { gap: 4px; } .splash .moments span { font-size: 11px; padding: 2px 8px 2px 2px; } .splash .moments img { width: 20px; height: 20px; }
+  .splash .btn.primary { font-size: 15px; padding: 9px 20px; }
+  .splash .dep b { font-size: 38px; }
+}
+/* Turn the phone: a note on the home and round screens, and a cover over the floor if a phone is held upright mid-round. */
+.turnnote { display: none; }
+.turnlayer { display: none; }
+.turnnote svg, .turnlayer svg { flex: none; width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .turnnote { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--green); color: var(--navy); }
+  .turnnote b { display: block; font-family: var(--cond); font-weight: 900; font-size: 19px; letter-spacing: .02em; text-transform: uppercase; line-height: 1.1; }
+  .turnnote span { display: block; font-size: 13.5px; line-height: 1.35; margin-top: 2px; }
+  .splash .turnnote { align-self: stretch; border-radius: 12px; max-width: none; }
+}
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  html.phonedev body.inplay .turnlayer { display: flex; position: fixed; inset: 0; z-index: 60; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px; text-align: center; background: var(--navy); color: var(--white); }
+  html.phonedev body.inplay .turnlayer svg { width: 72px; height: 72px; color: var(--green); animation: turnIt 1.8s ease-in-out infinite; }
+  html.phonedev body.inplay .turnlayer b { font-family: var(--cond); font-weight: 900; font-size: 26px; letter-spacing: .02em; text-transform: uppercase; }
+  html.phonedev body.inplay .turnlayer span { font-size: 16px; line-height: 1.45; color: var(--light-blue); max-width: 30ch; }
+}
+@keyframes turnIt { 0%, 15% { transform: rotate(0); } 50%, 65% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { body.inplay .turnlayer svg { animation: none; } }
+body.teamplay .turnlayer .solo, body:not(.teamplay) .turnlayer .team { display: none !important; }
 </style>
 
+<div class="turnlayer" role="alert"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="5" width="18" height="34" rx="3.5"/><path d="M21 34h6"/><path d="M38 17a14 14 0 0 1 2 12"/><path d="M41 25l-1 4.5-4.2-1.6"/></svg><b>Turn your phone sideways</b><span class="solo">The floor is on hold. It carries on when your phone is sideways.</span><span class="team">The team floor keeps going. Turn your phone to see all of it.</span></div>
 <div class="app">
   <header class="hud">
-    <div>
+    <div class="hudname">
       <div class="brandrow"><img src="img/logo-kieser-white-tight.png" alt="Kieser"><div class="brand">Client Keeper</div></div>
       <div class="shift" id="shiftName"></div>
     </div>
@@ -533,7 +635,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     </div>
   </header>
 
-  <div class="rotate-hint" aria-hidden="true">Turn your phone sideways for the best view</div>
   <div class="slot" id="slot">
   <div class="stage-wrap" id="wrap">
     <div class="stage" id="stage">
@@ -884,8 +985,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   let FORCE_PORTRAIT = null, FORCE_W = null;
   // Height left for the floor below the scoreboard.
   const isShort = () => { const h = document.documentElement.clientHeight || window.innerHeight; return h <= 600 && (document.documentElement.clientWidth || window.innerWidth) > h; };
-  const baseH = () => isShort() ? 440 : 600;
-  const idealW = () => Math.round(Math.max(960, Math.min(2000, baseH() * roomW() / availH())));
+  // The floor's width for a floor h high: the screen's shape (at least 960 wide, 760 on the phone floor).
+  const idealW = (h, tiny) => Math.round(Math.max(tiny ? 760 : 960, Math.min(2000, h * roomW() / availH())));
   // The space the floor can use: the slot under the scoreboard, measured directly (no guessing from the screen size,
   // which some app viewers report differently from what is shown).
   const slotEl = $('slot');
@@ -898,7 +999,30 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   let BOARD = { x: 0, y: 0 };
   // The width the floor can use: the page width less its side padding (which is smaller on phones turned sideways).
   const roomW = () => Math.max(300, slotEl.clientWidth);
-  let W, H, QX, QY0, QDY, DESK, DESKTOP, CHANGE, DOOR, HOME, EXITS, FLOOR, MACH, PORTRAIT = false;
+  let W, H, QX, QY0, QDY, DESK, DESKTOP, CHANGE, DOOR, HOME, EXITS, FLOOR, MACH, PORTRAIT = false, TINY = false;
+  let TABS = null, SIGNS = []; // the room tabs' boxes on the floor, measured when first needed
+  const cols = n => Math.max(2, Math.min(5, Math.ceil(n / 2))); // two rows across where possible: 4 = 2x2, 6 = 3x2, 8 = 4x2, 10 = 5x2
+  // The floor's size for n machines on this screen: { H, W, tiny }. A phone turned sideways gets a shorter
+  // floor (300 to 440 high) drawn bigger, with larger words; a short laptop window keeps the laptop floor.
+  function geoFor(n) {
+    const rows = Math.ceil(n / cols(n));
+    if (!FORCE_W && isShort()) {
+      const want = Math.round(Math.max(300, Math.min(440, availH() * 1.12)));
+      const phone = Math.min(screen.width || 9999, screen.height || 9999) < 500 || (roomW() < 1000 && matchMedia('(pointer: coarse)').matches);
+      if (want < 440 && phone) { const h = Math.max(want, 46 + rows * 127); return { H: h, W: idealW(h, true), tiny: true }; }
+      const h = Math.max(440, 50 + rows * 178); return { H: h, W: idealW(h, false), tiny: false };
+    }
+    const h = Math.max(600, 50 + rows * 178);
+    return { H: h, W: FORCE_W || idealW(h, false), tiny: false };
+  }
+  // Machines drawn at 0.8 of their fitted size (0.7 on the short phone floor, which is itself drawn larger).
+  const mscale = () => TINY ? .7 : MSCALE;
+  // The notice board hangs on the top wall, in the gap between the first two columns of machines.
+  function placeBoard(x) {
+    const bw = PORTRAIT ? 85 : TINY ? 76 : 120;
+    BOARD = { x, y: PORTRAIT ? 72 : TINY ? 58 : 102 };
+    Object.assign($('board').style, { left: (x - bw / 2) + 'px', top: (PORTRAIT ? 4 : TINY ? 3 : 6) + 'px' });
+  }
   function setGeo(nMachines) {
     PORTRAIT = false; // always the landscape floor: more room for the floor and the board
     if (PORTRAIT) {
@@ -913,21 +1037,33 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     } else {
       // Laptops: the floor widens to the screen's shape (up to 1280), so a 16:9 window has no empty sides.
       // Phones turned sideways: a shorter floor, so everything on it is drawn bigger.
-      const short = !FORCE_W && isShort();
-      W = FORCE_W || idealW();
-      const cols = n => Math.max(2, Math.min(5, Math.ceil(n / 2))); // two rows across where possible: 4 = 2x2, 6 = 3x2, 8 = 4x2, 10 = 5x2
+      const short = !FORCE_W && isShort(), g = geoFor(nMachines);
       // Up to three rows fit the usual floor; a bigger floor grows taller rather than cramming machines.
-      H = Math.max(short ? 440 : 600, 50 + Math.ceil(nMachines / cols(nMachines)) * 178);
-      if (short) { QX = 60; QY0 = 200; QDY = 40; DESKTOP = H - 150; DESK = { x: 140, y: H - 117 }; }
-      else { QX = 106; QY0 = 232; QDY = 56; DESKTOP = H - 196; DESK = { x: 140, y: H - 163 }; }
-      // The changing rooms are off the left edge: only their doors' labels show, and clients walk out through them.
-      CHANGE = { x: 0, y: 14, w: 84, h: 28, gap: 8, spots: [0, 1, 2].map(i => ({ x: -34, y: 14 + i * 36 + 14 })) };
+      H = g.H; W = g.W; TINY = g.tiny;
+      if (TINY) {
+        // Short phone floor: the queue down the left, a small reception sign beside the room tabs, goodbyes along the bottom.
+        const f = Math.min(1, (H - 300) / 140);
+        QX = 40; QY0 = Math.round(132 + 30 * f); QDY = Math.round(44 + 4 * f); DESKTOP = 8; DESK = { x: 146, y: 72 };
+        CHANGE = { x: 0, y: 8, w: 114, h: 26, gap: 6, spots: [0, 1, 2].map(i => ({ x: -34, y: 8 + i * 32 + 13 })) };
+        EXITS = [{ x: 40, y: H - 30 }, { x: 100, y: H - 30 }, { x: 160, y: H - 30 }];
+        FLOOR = { x0: 224, x1: W - 10, y0: 34, y1: H - 22, cols };
+      } else {
+        if (short) { QX = 60; QY0 = 200; QDY = 40; DESKTOP = H - 150; DESK = { x: 140, y: H - 117 }; }
+        else { QX = 106; QY0 = 232; QDY = 56; DESKTOP = H - 196; DESK = { x: 140, y: H - 163 }; }
+        // The changing rooms are off the left edge: only their doors' labels show, and clients walk out through them.
+        CHANGE = { x: 0, y: 14, w: 84, h: 28, gap: 8, spots: [0, 1, 2].map(i => ({ x: -34, y: 14 + i * 36 + 14 })) };
+        EXITS = [{ x: 58, y: H - 50 }, { x: 106, y: H - 50 }, { x: 154, y: H - 50 }];
+        FLOOR = { x0: 224, x1: W - 10, y0: 40, y1: H - 28, cols };
+      }
       DOOR = { x: 120, y: H + 40 }; HOME = { x: 196, y: H / 2 };
-      EXITS = [{ x: 58, y: H - 50 }, { x: 106, y: H - 50 }, { x: 154, y: H - 50 }];
-      FLOOR = { x0: 224, x1: W - 10, y0: 40, y1: H - 28, cols };
       MACH = { hw: 72, top: 70, seat: [-18, -26], stand: [52, 68] };
     }
     stage.classList.toggle('portrait', PORTRAIT);
+    stage.classList.toggle('tiny', TINY);
+    TABS = null; SIGNS = [];
+    const unc = c => { c.bw = 0; c.dx = c.dy = c.sx = c.aa = c.ox = c.oy = null; };
+    if (G && G.clients) { G.clients.forEach(unc); if (G.hold) G.hold.w = 0; }
+    if (G && G.nodes) Object.values(G.nodes).forEach(unc);
     $('desk').style.top = DESKTOP + 'px';
     $('door').style.left = (DOOR.x - 48) + 'px';
 
@@ -1000,15 +1136,19 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   // re-laid at the new width so it fills the screen: machines move, and everyone on the floor moves with them.
   function refitLayout() {
     if (!G || !G.L || !G.machines || G.over || FORCE_W || PORTRAIT || G.follow) return;
-    const n = G.machines.length, wantH = Math.max(baseH(), 50 + Math.ceil(n / FLOOR.cols(n)) * 178);
-    if (Math.abs(idealW() - W) <= 24 && wantH === H) return;
-    if (!G.clients.length && G.t <= .4) { G.machines = buildMachines(G.L.machines); fit(); return; }
+    const n = G.machines.length, g = geoFor(n);
+    if (Math.abs(g.W - W) <= 24 && Math.abs(g.H - H) <= 8 && g.tiny === TINY) return;
+    if (!G.clients.length && G.t <= .4) {
+      G.machines = buildMachines(G.L.machines);
+      for (const s of (G.staff || [ME])) { s.x = HOME.x; s.y = HOME.y; s.goto = null; }
+      fit(); return;
+    }
     const x0 = FLOOR.x0, oldSpan = FLOOR.x1 - x0, oldH = H;
     const oldSeats = G.machines.map(m => ({ x: m.seat.x, y: m.seat.y }));
     setGeo(n);
     const span = FLOOR.x1 - x0, mapX = x => x <= x0 ? x : x0 + (x - x0) * span / oldSpan, mapY = y => y * H / oldH;
     const cols = FLOOR.cols(n), rows = Math.ceil(n / cols), cw = span / cols, rh = (FLOOR.y1 - FLOOR.y0) / rows;
-    const k = MSCALE * Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
+    const k = mscale() * Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
     G.machines.forEach((m, i) => {
       const cx = x0 + cw * (i % cols + .5), cy = FLOOR.y0 + rh * (Math.floor(i / cols) + .5);
       m.cx = cx; m.cy = cy;
@@ -1016,14 +1156,15 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       m.el.style.transform = k !== 1 ? `scale(${k.toFixed(3)})` : '';
       m.seat = { x: cx + MACH.seat[0] * k, y: cy + MACH.seat[1] * k }; m.stand = { x: cx + MACH.stand[0] * k, y: cy + MACH.stand[1] * k };
     });
-    BOARD = { x: Math.round(x0 + cw), y: BOARD.y };
-    $('board').style.left = (BOARD.x - 60) + 'px';
+    placeBoard(Math.round(x0 + cw));
     for (const c of G.clients) {
       const i = c.machine ? G.machines.indexOf(c.machine) : -1;
       if (i >= 0 && Math.hypot(c.x - oldSeats[i].x, c.y - oldSeats[i].y) < 3) { c.x = c.machine.seat.x; c.y = c.machine.seat.y; }
+      else if (c.x < 0) c.y = (CHANGE.spots[c.room] || CHANGE.spots[0]).y; // in a changing room: their own tab
       else { c.x = mapX(c.x); c.y = mapY(c.y); }
       if (c.walk) {
         if (c.state === 'toMachine' && c.machine) { c.walk.x = c.machine.seat.x; c.walk.y = c.machine.seat.y; }
+        else if (c.walk.x < 0) c.walk.y = (CHANGE.spots[c.room] || CHANGE.spots[0]).y;
         else { c.walk.x = mapX(c.walk.x); c.walk.y = mapY(c.walk.y); }
       }
     }
@@ -1031,7 +1172,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     for (const s of (G.staff || [ME])) { s.x = mapX(s.x); s.y = mapY(s.y); }
     fit();
   }
-  window.addEventListener('resize', () => { fit(); refitLayout(); });
+  window.addEventListener('resize', () => { fit(); refitLayout(); $('shiftName').classList.remove('short'); });
 
   // Sound
   let actx = null, soundOn = true;
@@ -1083,7 +1224,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     while (recentFx.some(f => Math.abs(f.x - x) < 120 && Math.abs(f.y - y) < 34)) y -= 36;
     recentFx.push({ x, y, t: now });
     d.style.left = x + 'px'; d.style.top = y + 'px';
-    fxLayer.appendChild(d); setTimeout(() => d.remove(), 1700);
+    fxLayer.appendChild(d); setTimeout(() => d.remove(), /\blong\b/.test(cls) ? 3300 : 1700);
   }
 
   // ---------- Level state ----------
@@ -1101,12 +1242,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     setGeo(codes.length);
     const n = codes.length, cols = FLOOR.cols(n), rows = Math.ceil(n / cols);
     const { x0, x1, y0, y1 } = FLOOR, cw = (x1 - x0) / cols, rh = (y1 - y0) / rows;
-    // The notice board hangs on the top wall, in the gap between the first two columns of machines.
-    const bw = PORTRAIT ? 85 : 120;
-    BOARD = { x: Math.round(x0 + cw), y: PORTRAIT ? 72 : 102 };
-    Object.assign($('board').style, { left: (BOARD.x - bw / 2) + 'px', top: (PORTRAIT ? 4 : 6) + 'px' });
+    placeBoard(Math.round(x0 + cw));
     // Machines grow to use the space a small floor has (never smaller than normal).
-    const k = PORTRAIT ? 1 : MSCALE * Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
+    const k = PORTRAIT ? 1 : mscale() * Math.max(1, Math.min(1.55, cw * .6 / 144, rh * .6 / 124));
     return codes.map((code, i) => {
       const col = i % cols, row = Math.floor(i / cols);
       const cx = x0 + cw * (col + .5), cy = y0 + rh * (row + .5);
@@ -1139,7 +1277,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     requestAnimationFrame(() => requestAnimationFrame(() => refitLayout()));
     I.el.innerHTML = `<div class="act"><i></i></div><div class="token" title="You" style="background-image:url('img/role/${ROLES[save.role] ? save.role : 'es'}.png')"></div>`;
     aLayer.appendChild(I.el);
-    $('shiftName').textContent = `${G.conf ? (G.conf === 1 ? 'Warm-up' : 'The rush') : L.name} · ${ROLE.name}`;
+    const rk = Object.keys(ROLES).find(k => ROLES[k] === ROLE);
+    $('shiftName').classList.remove('short');
+    $('shiftName').innerHTML = `${G.conf ? (G.conf === 1 ? 'Warm-up' : 'The rush') : esc(L.name)} · <span class="rl">${ROLE.name}</span><span class="rs">${SHORT[rk] || ROLE.name}</span>`;
     $('targets').textContent = `Goal ${L.goal} · Expert ${L.expert}`;
     $('goalMark').style.left = (L.goal / L.expert * 100) + '%';
     hideOverlay();
@@ -1171,7 +1311,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       if (c.state !== 'entering') return;
       c.state = 'checkin'; c.waitT = 1.2; c.padlock = true;
       if (type === 'first') offerTimed(c, 'tour', G.L.helloW);
-      if (G.has('desk') && Math.random() < { regular: .2, lunch: .25, first: .4, rehab: .3 }[type]) {
+      if (G.has('desk') && (Math.random() < { regular: .2, lunch: .25, first: .4, rehab: .3 }[type] || owed(c, 'desk'))) {
         c.state = 'needDesk'; c.deskIssue = pick(DESK_ISSUES); offer(c, 'desk');
       }
     } };
@@ -1182,12 +1322,14 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     c.timed[k] = dur; (c.timedMax = c.timedMax || {})[k] = dur; offer(c, k);
   }
   const clinical = c => c.type === 'first' || c.type === 'rehab';
+  // Warm-up: the discipline's need moment is promised on the splash and coached, so make sure it comes up.
+  const owed = (c, k) => G.conf === 1 && !G.team && c.id >= 2 && !(G.mom[k] && G.mom[k].o);
 
   // On reaching a machine: any checks before training, then setup or straight into the set.
   function afterSeat(c) {
     if (c.step === 0 && G.has('bp') && clinical(c) && !c.bpDone) { c.state = 'needBP'; offer(c, 'bp'); return; }
     if (c.step === 0 && G.has('letest') && c.type === 'rehab' && !c.leDone) { c.state = 'needLE'; offer(c, 'letest'); return; }
-    if (G.has('setup') && Math.random() < c.T.needSetup) { c.state = 'needSetup'; c.setupItem = pick(SETUP[c.machine.code] || [['']])[0]; offer(c, 'setup'); }
+    if (G.has('setup') && (Math.random() < c.T.needSetup || owed(c, 'setup'))) { c.state = 'needSetup'; c.setupItem = pick(SETUP[c.machine.code] || [['']])[0]; offer(c, 'setup'); }
     else beginSet(c);
   }
 
@@ -1277,7 +1419,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
   function step(e, tgt, speed, dt) {
     const dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx, dy), s = speed * dt;
-    if (d <= s) { e.x = tgt.x; e.y = tgt.y; return true; }
+    if (d <= Math.max(s, 0)) { e.x = tgt.x; e.y = tgt.y; return true; }
     e.x += dx / d * s; e.y += dy / d * s; return false;
   }
 
@@ -1294,7 +1436,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
         if ((c.waitT -= dt) <= 0) {
           // Health check questions happen at reception, before the session starts: they wait there until you see them.
           // Only some clients need health check questions: mostly first visits and physio referrals.
-          if (G.has('health') && !c.healthDone && Math.random() < { first: .6, rehab: .5, regular: .15, lunch: .1 }[c.type]) {
+          if (G.has('health') && !c.healthDone && (Math.random() < { first: .6, rehab: .5, regular: .15, lunch: .1 }[c.type] || owed(c, 'health'))) {
             c.healthDone = true; c.state = 'needHealth'; offer(c, 'health');
             G.queue.push(c); layoutQueue();
           } else toChange(c, 'changeIn');
@@ -1645,15 +1787,15 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   function coachTick() {
     if (G.conf !== 1 || G.team || (G.coached || []).length >= 3) return;
     G.coached = G.coached || [];
-    const seen = x => x.x > 24 && x.x < W - 24 && x.y > 40 && x.y < H - 30; // only someone you can see and tap
+    const seen = x => x.x > 24 && x.x < W - 24 && x.y > 40 && x.y <= H - 22; // only someone you can see and tap (goodbyes stand at H - 30 on a phone)
     const c = G.clients.find(x => x.state !== 'leaving' && seen(x) && jobFor(x) && !G.coached.includes(jobFor(x)[0]));
     if (!c) return;
     const k = jobFor(c)[0];
     G.hold = { c, k };
     const first = !G.coached.length;
     const y = Math.max(96, c.y - 44), x = Math.max(130, Math.min(W - 130, c.x));
-    fxLayer.insertAdjacentHTML('beforeend', `<div class="coachring" id="coachring" style="left:${c.x}px;top:${c.y}px"></div>
-      <div class="coachcard" id="coachcard" style="left:${x}px;top:${y}px"><b>Tap ${esc(c.name)}</b><span>${COACH_SAY[k] || (MOMENT[k] || 'to help')}${first ? ' · the clock waits for you' : ''}</span></div>`);
+    aLayer.insertAdjacentHTML('beforeend', `<div class="coachring" id="coachring" style="left:${c.x}px;top:${c.y}px"></div>`); // under the faces and bubbles
+    fxLayer.insertAdjacentHTML('beforeend', `<div class="coachcard" id="coachcard" style="left:${x}px;top:${y}px"><b>Tap ${esc(c.name)}</b><span>${COACH_SAY[k] || (MOMENT[k] || 'to help')}${first ? ' · the clock waits for you' : ''}</span></div>`);
   }
   // If the client no longer needs that tap (or is leaving), drop the card without counting it.
   function coachCheck() {
@@ -1664,7 +1806,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   function coachDone() {
     const k = G.hold.k; G.hold = null; G.coached.push(k);
     ['coachring', 'coachcard'].forEach(id => $(id) && $(id).remove());
-    if (G.coached.length >= 3) setTimeout(() => G && !G.over && fx(W / 2, 110, 'You’ve got it', 'pts', 'The rest is up to you'), 900);
+    if (G.coached.length >= 3) G.gotIt = G.t + .9;
   }
 
   function onClient(c) {
@@ -1714,6 +1856,147 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   });
 
   // ---------- Render ----------
+  // Every speech bubble on the floor, laid out each frame. Each one tries its own spot, then clear of the room tabs,
+  // beside the face, and just above or below whatever is in the way, and takes the one that covers least
+  // (other bubbles count most, then faces, then the tab labels) for the shortest move. Moving up is cheaper than
+  // moving down over the client's own face; a TUT timer with nowhere to go steps aside. Used by the host and by
+  // squad members drawing the host's floor (nodes need x, y, el, bub, html, bcls, id).
+  function layoutBubbles(nodes) {
+    if (!TABS) {
+      TABS = [...$('changing').children].map(t => {
+        let x = 0, y = 0, e = t;
+        while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+        return { x0: x, y0: y, w: t.offsetWidth, h: t.offsetHeight, wt: .3 };
+      }).filter(t => t.w);
+      SIGNS = ['desk', 'board'].map((id, i) => {
+        const t = $(id); let x = 0, y = 0, e = t;
+        while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+        return { x0: x, y0: y, w: t.offsetWidth, h: t.offsetHeight, wt: i ? .15 : .3 };
+      }).filter(t => t.w);
+    }
+    const list = [], faces = [], now = performance.now();
+    for (const c of nodes) {
+      // Faces of clients who have stood still for a quarter second (not walkers passing by, which would make bubbles
+      // twitch; a squad member's screen gets positions only about every 100 ms), with their pips.
+      if (c.px == null || Math.abs(c.x - c.px) + Math.abs(c.y - c.py) >= .5) c.mt = now;
+      c.still = c.x > 0 && now - c.mt > 250;
+      if (c.still) faces.push({ x0: c.x - 24, y0: c.y - 24, w: 48, h: 56, wt: .6 });
+      if (!c.html) { if (c.z) { c.z = ''; c.el.style.zIndex = ''; } continue; }
+      if (!c.bw) { c.bw = c.bub.offsetWidth; c.bh = c.bub.offsetHeight; }
+      if (!c.bw) continue;
+      const side = /\bside\b/.test(c.bcls);
+      list.push({ c, side, room: c.x < 0 && !side, w: c.bw, h: c.bh, pri: side ? 4 : /\b(ask|alert)\b/.test(c.bcls) ? 3 : /\bopp\b/.test(c.bcls) ? 2 : 1 });
+    }
+    const cover = (b, x0, y0, o) => Math.max(0, Math.min(x0 + b.w, o.x0 + o.w) - Math.max(x0, o.x0) - 3) * Math.max(0, Math.min(y0 + b.h, o.y0 + o.h) - Math.max(y0, o.y0) - 2);
+    const tr = TABS.reduce((m, t) => Math.max(m, t.x0 + t.w), 0) + 4;
+    // Bubbles in a changing room sit on their own tab; then waiting bubbles, needs, moments, timers.
+    list.sort((a, b) => b.room - a.room || b.pri - a.pri || a.c.id - b.c.id);
+    const placed = [];
+    for (const b of list) {
+      const c = b.c, hw = b.w / 2, lo = 2, hi = Math.max(lo, H - 2 - b.h);
+      const tries = []; // [x0, y0, cost of the move, tail can point at the client]
+      b.base = b.side ? c.y - 16 : c.y - 31 - b.h;
+      if (b.room) {
+        const yr = Math.max(lo, Math.min(hi, c.y - b.h / 2));
+        tries.push([Math.max(6, Math.min(W - 6 - b.w, c.x - hw)), yr, 0, 0]);
+        if (TABS.length && tr + b.w <= W - 4) tries.push([tr, yr, 20, 0]);
+      } else if (b.side) {
+        b.flip = c.x + 29 + b.w > W - 4;
+        const x0 = b.flip ? c.x - 29 - b.w : c.x + 29;
+        b.sx = Math.max(0, 4 - x0);
+        tries.push([x0 + b.sx, Math.max(lo, Math.min(hi, b.base)), 0, 0]);
+      } else {
+        const x0 = Math.max(6, Math.min(W - 6 - b.w, c.x - hw)), y0 = Math.max(lo, Math.min(hi, b.base));
+        tries.push([x0, y0, 0, 1]);
+        if (b.pri > 1) { // a TUT timer only steps up or down (or aside); moments and needs can also go clear of the tabs or beside the face
+          if (TABS.length && x0 < tr && tr + b.w <= W - 4) tries.push([tr, y0, (tr - x0) * .5, 1]);
+          const yb = Math.max(lo, Math.min(hi, c.y - b.h / 2 - 4));
+          if (c.x + 27 + b.w <= W - 4) tries.push([c.x + 27, yb, 30, 0]);
+          if (c.x - 27 - b.w >= 4) tries.push([c.x - 27 - b.w, yb, 36, 0]);
+        }
+      }
+      const obst = b.room ? placed : placed.concat(faces, TABS, SIGNS);
+      for (const [x0, y0, mv, tail] of tries.slice()) {
+        for (const o of obst) {
+          if (!(x0 < o.x0 + o.w - 3 && o.x0 < x0 + b.w - 3)) continue;
+          for (const y of [o.y0 - b.h - 3, o.y0 + o.h + 3]) if (y >= lo && y <= hi) tries.push([x0, y, mv + (y < y0 ? y0 - y : 2 * (y - y0)), tail]);
+        }
+      }
+      let best = null, bestS = Infinity, bestB = 0;
+      for (const t of tries) {
+        let pen = 0, hitB = 0;
+        for (const o of obst) { const a = cover(b, t[0], t[1], o); if (a > 0) { pen += a * (o.wt || 1); if (!o.wt) hitB += a; } }
+        let sc = pen + 3 * t[2];
+        if (c.ox != null && Math.abs(t[0] - c.x - c.ox) <= 3 && Math.abs(t[1] - c.y - c.oy) <= 3) sc -= 30; // stay put rather than flicker
+        if (sc < bestS) { bestS = sc; best = t; bestB = hitB; }
+      }
+      b.x0 = best[0]; b.y0 = best[1]; b.tail = best[3];
+      b.hide = bestB > 1 && b.pri === 1;
+      if (!b.hide) placed.push(b);
+    }
+    for (const b of list) {
+      const c = b.c;
+      c.bTop = b.y0; c.ox = b.x0 - c.x; c.oy = b.y0 - c.y;
+      const z = b.hide ? '' : String(b.pri === 3 ? 6 : b.pri === 2 ? 5 : 3);
+      if (c.z !== z) { c.z = z; c.el.style.zIndex = z; }
+      if (c.hid !== b.hide) { c.hid = b.hide; c.bub.style.visibility = b.hide ? 'hidden' : ''; }
+      const dy = Math.round(b.y0 - b.base);
+      if (c.dy !== dy) { c.dy = dy; c.bub.style.setProperty('--dy', dy + 'px'); }
+      if (b.side) {
+        if (c.flip !== b.flip) { c.flip = b.flip; c.bub.classList.toggle('flip', b.flip); }
+        const sx = Math.round(b.sx);
+        if (c.sx !== sx) { c.sx = sx; c.bub.style.setProperty('--sx', sx + 'px'); }
+        continue;
+      }
+      const dx = Math.round(b.x0 + b.w / 2 - c.x);
+      if (c.dx !== dx) {
+        c.dx = dx; c.bub.style.setProperty('--dx', dx + 'px');
+        c.bub.style.setProperty('--ax', Math.round(Math.max(-(b.w / 2 - 12), Math.min(b.w / 2 - 12, -dx))) + 'px');
+      }
+      const aa = b.tail && Math.abs(dy) <= 4 && Math.abs(dx) <= b.w / 2 - 12 ? 1 : 0;
+      if (c.aa !== aa) { c.aa = aa; c.bub.style.setProperty('--aa', aa); }
+    }
+    for (const c of nodes) { c.px = c.x; c.py = c.y; }
+  }
+  // The warm-up coaching card: above the bubble it is teaching (or below the client when there is no room),
+  // kept inside the floor, and following the client if the floor is re-laid.
+  function placeCoach() {
+    const h = G.hold, c = h.c, card = $('coachcard'), ring = $('coachring');
+    if (!card || !ring) return;
+    if (!h.w) { h.w = card.offsetWidth; h.h = card.offsetHeight; }
+    ring.style.left = c.x + 'px'; ring.style.top = c.y + 'px';
+    const w = h.w, hh = h.h, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, c.x));
+    const tip = Math.min(c.html && c.bTop != null ? c.bTop : c.y - 40, c.y - 40) - 12;
+    const ys = Math.max(4, Math.min(H - 4 - hh, c.y - hh / 2));
+    // Spots as [name, x0, y0, preference]; above is first choice, as long as it fits.
+    const spots = [['above', x - w / 2, tip - hh - 2, 0], ['right', c.x + 50, ys, 500], ['below', x - w / 2, c.y + 44, 700], ['left', c.x - 50 - w, ys, 900]]
+      .filter(t => t[1] >= 2 && t[1] + w <= W - 2 && t[2] >= 2 && t[2] + hh + (t[0] === 'below' ? 10 : 0) <= H - 2);
+    const obst = TABS.concat(SIGNS);
+    for (const o of G.clients) {
+      if (o === c) obst.push({ x0: c.x - 30, y0: c.y - 30, w: 60, h: 64, wt: 3 }); // never the client being taught
+      else if (o.still) obst.push({ x0: o.x - 24, y0: o.y - 24, w: 48, h: 56, wt: .8 });
+      if (o.html && !o.hid && o.bw && o.ox != null) obst.push({ x0: o.x + o.ox, y0: o.y + o.oy, w: o.bw, h: o.bh, wt: o === c ? 3 : 1 });
+    }
+    for (const s of (G.staff || [ME])) obst.push({ x0: s.x - 24, y0: s.y - 24, w: 48, h: 48, wt: .5 });
+    let best = null, bestS = Infinity;
+    for (const t of spots) {
+      let sc = t[3] - (t[0] === h.spot ? 1500 : 0); // keep the spot it has unless another is clearly better
+      for (const o of obst) sc += (o.wt || 1) * Math.max(0, Math.min(t[1] + w, o.x0 + o.w) - Math.max(t[1], o.x0)) * Math.max(0, Math.min(t[2] + hh, o.y0 + o.h) - Math.max(t[2], o.y0));
+      if (sc < bestS) { bestS = sc; best = t; }
+    }
+    if (!best) best = ['above', x - w / 2, Math.max(2, tip - hh - 2), 0];
+    h.spot = best[0];
+    card.classList.toggle('below', best[0] === 'below');
+    card.classList.toggle('side', best[0] === 'right' || best[0] === 'left');
+    card.classList.toggle('flip', best[0] === 'left');
+    if (best[0] === 'above' || best[0] === 'below') {
+      card.style.left = x + 'px'; card.style.top = (best[0] === 'below' ? c.y + 44 : best[2] + hh + 2) + 'px';
+      card.style.setProperty('--ax', Math.round(Math.max(-(w / 2 - 20), Math.min(w / 2 - 20, c.x - x))) + 'px');
+    } else {
+      card.style.left = (best[0] === 'right' ? best[1] : best[1] + w) + 'px'; card.style.top = (best[2] + hh / 2) + 'px';
+      card.style.setProperty('--ay', Math.round(Math.max(-(hh / 2 - 14), Math.min(hh / 2 - 14, c.y - best[2] - hh / 2))) + 'px');
+    }
+  }
   function renderClient(c) {
     c.el.style.transform = `translate(${c.x}px,${c.y}px)`;
     let html = '', bcls = '';
@@ -1723,7 +2006,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
         if (c.helloOpen) { html = 'Say hello'; bcls = 'opp'; }
         break;
       case 'waiting':
-        html = `${c.helloOpen ? '<span class="hi">Say hello</span>' : ''}Waiting for <b>${left}</b><span class="who">${c.name} · ${c.T.label}</span>`; bcls = 'side'; break;
+        html = `${c.helloOpen ? '<span class="hi">Say hello</span>' : ''}<span class="wf">Waiting for </span><b>${left}</b><span class="who">${c.name} · ${c.T.label}</span>`; bcls = 'side'; break;
       case 'needSetup': html = `Set up<span class="who">${c.setupItem || ''}</span>`; bcls = 'ask'; break;
       case 'needKey': html = 'Lost locker key'; bcls = 'ask key'; break;
       case 'goodbye': if (G.has('bye')) { html = 'Say goodbye'; bcls = 'opp'; } break;
@@ -1736,7 +2019,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
         else if (c.pushOpen) { html = 'Encourage'; bcls = 'opp'; }
         else { html = 'TUT ' + mmss(Math.min(c.tutEnd, c.trainT / c.trainDur * c.tutEnd)); bcls = 'quiet'; }
         break;
-      case 'needApp': html = c.appIssue; bcls = 'ask app'; break;
+      case 'needApp': html = c.appIssue; bcls = 'ask phone'; break;
 
     }
     let kind = { needSetup: 'setup', needKey: 'key', goodbye: 'bye', needApp: 'app', needBP: 'bp', needLE: 'letest', needDesk: 'desk', needHealth: 'health' }[c.state] || '';
@@ -1754,13 +2037,13 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       if (own.length === 1 && G.team.roles.length > 1) html += `<i class="own">${SHORT[own[0]]}</i>`;
     }
     if (kind && kind === save.focus) bcls += ' focus';
-    if (c.x < 70 && !/side/.test(bcls)) bcls += ' edgeL';
     const lvl = Math.ceil(c.pat);
     const calm = /toBoard|atBoard|entering|checkin|walkChange|changeIn|changeOut|waitNext|toMachine|setup|appHelp|keySearch|deskHelp|bpCheck|leTest|healthCheck|returnLock|exiting|goodbye|byeing|leaving/.test(c.state) || (c.state === 'training' && !c.alert && !c.pushOpen);
     const cls = `actor client t-${c.type}${G.selected === c ? ' selected' : ''}${c.state === 'leaving' ? ' leaving' : ''}${c.angry ? ' angry' : ''}${c.state === 'training' ? ' training' : ''}${c.padlock ? ' padlock' : ''}${c.pat <= 1.5 ? ' crit' : c.pat <= 2.5 ? ' low' : ''}${calm ? ' calm' : ''}`;
     const k = cls + '|' + bcls + '|' + html + '|' + lvl;
     if (k !== c.k) {
-      c.k = k; c.el.className = cls; c.bub.className = 'bubble ' + bcls; c.bub.innerHTML = html; c.bw = null;
+      c.k = k; c.el.className = cls; c.bub.className = 'bubble ' + bcls; c.bub.innerHTML = html;
+      c.bw = null; c.flip = null; c.dx = c.dy = c.sx = c.aa = null; c.html = html; c.bcls = bcls;
       c.pips.forEach((p, i) => p.classList.toggle('on', i < lvl));
     }
     // SIMIs whisper: their bubble fades as the chance slips away.
@@ -1771,14 +2054,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     else if (kind === 'push') life = 1 - (c.trainT - c.pushT0) / Math.max(.1, c.trainDur - c.pushT0);
     else if (c.timed[kind] != null) life = c.timed[kind] / (c.timedMax[kind] || 1);
     c.op = /opp/.test(bcls) ? (.3 + .7 * Math.max(0, Math.min(1, life))) : 1;
-    c.bub.style.opacity = c.op < 1 ? c.op.toFixed(2) : '';
-    // Keep the bubble on screen near the edges.
-    if (html) {
-      if (c.bw == null || c.x < 220 || c.x > W - 220) c.bw = c.bub.offsetWidth || 0;
-      const hw = c.bw / 2, lo = 6 + hw - c.x, hi = W - 6 - hw - c.x;
-      const dx = Math.round(lo > 0 ? lo : hi < 0 ? hi : 0);
-      if (c.dx !== dx) { c.dx = dx; c.bub.style.setProperty('--dx', dx + 'px'); }
-    }
+    c.bub.style.opacity = c.op < 1 && c.x >= 0 ? c.op.toFixed(2) : ''; // a bubble on a room tab stays solid over the tab's label
     if (c.state === 'training') c.ring.style.setProperty('--p', Math.min(1, c.trainT / c.trainDur).toFixed(3));
   }
 
@@ -1801,6 +2077,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       const bk = idx.join('·');
       if (bk !== c.bk) { c.bk = bk; c.badge.textContent = bk; c.badge.classList.toggle('on', !!bk); }
     });
+    layoutBubbles(G.clients);
+    if (G.hold) placeCoach();
     for (const s of (G.staff || [ME])) {
       s.el.style.transform = `translate(${s.x}px,${s.y}px)`;
       s.el.classList.toggle('busy', !!s.act);
@@ -1822,16 +2100,32 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     $('walkouts').textContent = G.walkouts;
     $('moments').textContent = `${count(Object.fromEntries(OPPS.map(k => [k, (G.mom[k] || {}).t])), OPPS)}/${count(Object.fromEntries(OPPS.map(k => [k, (G.mom[k] || {}).o])), OPPS)}`;
     $('walkStat').classList.toggle('bad', G.walkouts > 0);
+    const sn = $('shiftName'), tn = performance.now();
+    if (tn - shiftChk > 500) { shiftChk = tn; if (!sn.classList.contains('short') && sn.scrollWidth > sn.clientWidth + 1) sn.classList.add('short'); }
   }
+  let shiftChk = 0;
 
   // ---------- Loop ----------
   let last = performance.now();
+  // Phones held upright: a cover asks for the phone to be turned, and a solo round waits until it is.
+  const upright = matchMedia('(orientation: portrait) and (max-width: 600px) and (pointer: coarse)');
+  const phoneDev = Math.min(screen.width || 9999, screen.height || 9999) < 500;
+  document.documentElement.classList.toggle('phonedev', phoneDev);
+  let inplay = false;
+  // Paused because the phone was turned upright: carry on by itself when it is turned back.
+  const onTurn = () => { if (!upright.matches && G && G.paused && G.autoPaused && !G.over) resume(); };
+  if (upright.addEventListener) upright.addEventListener('change', onTurn); else if (upright.addListener) upright.addListener(onTurn);
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; // never negative: a resume can stamp `last` after this frame's time
+    const onfloor = !!(G && !G.over), playing = onfloor && !G.follow && !G.team;
+    if (onfloor !== inplay) { inplay = onfloor; document.body.classList.toggle('inplay', onfloor); }
+    document.body.classList.toggle('teamplay', onfloor && !playing);
+    if (playing && !G.paused && phoneDev && upright.matches) { pause(); if (G.paused) G.autoPaused = true; }
     if (G && G.hold && !G.over) coachCheck();
     if (G && !G.paused && !G.over && !G.follow && !G.hold) coachTick();
     if (G && !G.paused && !G.over && !G.follow && !G.hold) {
       G.t += dt;
+      if (G.gotIt && G.t >= G.gotIt) { G.gotIt = 0; fx(W / 2, Math.round(H * .3), 'You’ve got it', 'pts long', 'The rest is up to you'); }
       while (G.spawned < G.L.clients && G.t >= G.times[G.spawned]) { G.spawned++; spawnClient(); }
       // Whoever has waited longest gets the next machine that frees up.
       G.queue.slice().forEach(c => { if (c.state === 'waiting') findMachine(c); });
@@ -1906,6 +2200,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     const C = save.conf = save.conf || {};
     if (SOLO) { C.team = C.team || 1; }
     showOverlay(`<div class="panel">
+      <div class="turnnote"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="5" width="18" height="34" rx="3.5"/><path d="M21 34h6"/><path d="M38 17a14 14 0 0 1 2 12"/><path d="M41 25l-1 4.5-4.2-1.6"/></svg><div><b>Turn your phone sideways</b><span>The clinic floor is wide, so the game plays in landscape. If it won’t turn, switch off rotation lock.</span></div></div>
       ${hero('floor', `<span class="pill">Leadership conference</span>
         <h2>A full shift in six minutes</h2>
         <p>A SIMI is a seemingly insignificant minor interaction, and every one is a deposit into a trust account. Play your discipline's SIMIs, then bring what you missed to your team huddle.</p>`)}
@@ -1931,7 +2226,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   }
 
   // A full-screen, photo-led screen between rounds.
-  const splash = (photo, inner) => `<div class="splash" style="background-image:url('${PHOTO(photo)}')"><img class="logo" src="img/logo-kieser-white-tight.png" alt="Kieser">${inner}</div>`;
+  const splash = (photo, inner) => `<div class="splash" style="background-image:url('${PHOTO(photo)}')"><div class="turnnote"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="5" width="18" height="34" rx="3.5"/><path d="M21 34h6"/><path d="M38 17a14 14 0 0 1 2 12"/><path d="M41 25l-1 4.5-4.2-1.6"/></svg><div><b>Turn your phone sideways</b><span>The clinic floor is wide, so the game plays in landscape. If it won’t turn, switch off rotation lock.</span></div></div><img class="logo" src="img/logo-kieser-white-tight.png" alt="Kieser">${inner}</div>`;
   const momentChips = keys => `<div class="moments">${JOB_CARDS.filter(j => keys.includes(j[0])).map(j => `<span>${j[2]}<i class="${OPPS.includes(j[0]) ? '' : 'need'}">${OPPS.includes(j[0]) ? 'SIMI' : 'Need'}</i></span>`).join('')}</div>`;
   // 3, 2, 1 over the floor, then play.
   function countdown(then) {
@@ -2081,16 +2376,16 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   function showQuestion(Q, onAnswer) {
     if (!onAnswer) G.paused = true;
     const face = f => `img/face/${f}.jpg`;
-    showOverlay(`<div class="panel quiz"><div class="body">
+    showOverlay(`<div class="panel quiz"><div class="body"><div class="qside qask">
       <div class="asker">
         <img class="face" id="qface" src="${face(Q.face)}" alt="${Q.client}">
         <div class="speech"><span>${Q.client}${Q.where ? ` · ${Q.where}` : ''}</span><p>${Q.simi ? Q.say : Q.q}</p></div>
       </div>
       ${Q.simi ? `<div class="memo"><b>You remember</b> ${Q.memo}</div><h3 class="q">${Q.q}</h3>` : ''}
+      </div><div class="qside qans">
       <div class="qopts">${Q.options.map((o, i) => `<button type="button" class="qopt" data-i="${i}">${o}</button>`).join('')}</div>
-      <p class="qwhy" hidden></p>
-      <div class="row"><button class="btn primary" id="qback" hidden>Back to the floor</button></div>
-    </div></div>`);
+      <div class="row qnext"><p class="qwhy" hidden></p><button class="btn primary" id="qback" hidden>Back to the floor</button></div>
+    </div></div></div>`);
     overlay.querySelectorAll('.qopt').forEach(b => b.addEventListener('click', () => {
       const ok = Q.options[+b.dataset.i] === Q.right;
       overlay.querySelectorAll('.qopt').forEach(x => { x.disabled = true; if (Q.options[+x.dataset.i] === Q.right) x.classList.add('right'); });
@@ -2125,7 +2420,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     $('gotit').focus({ preventScroll: true });
   }
 
-  function resume() { if (!G || !G.paused) return; G.paused = false; hideOverlay(); last = performance.now(); }
+  function resume() { if (!G || !G.paused) return; G.paused = false; G.autoPaused = false; hideOverlay(); last = performance.now(); }
   $('pauseBtn').addEventListener('click', () => (G && G.paused ? resume() : pause()));
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); G && G.paused ? resume() : pause(); }
@@ -2340,7 +2635,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   function startTeam() {
     const ps = squadPeers(); if (!ps.length || !SQ) return;
     const roster = ps.map(p => ({ peer: p.peer, role: p.presence.role }));
-    SQ.r.emit('start', { host: myPeer(), roster, pt: PORTRAIT, w: PORTRAIT ? null : W }).catch(() => {});
+    SQ.r.emit('start', { host: myPeer(), roster, pt: PORTRAIT, w: PORTRAIT ? null : Math.round(Math.max(960, Math.min(2000, 600 * roomW() / availH()))) }).catch(() => {});
   }
 
   function teamLevel(roles) {
@@ -2437,19 +2732,21 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
         el.innerHTML = `<div class="ring"></div><div class="token" style="background-image:url('${A(`img/face/${face}.jpg`)}')"></div><i class="lock"></i><div class="pips">${'<i></i>'.repeat(5)}</div><div class="bubble"></div><span class="badge"></span>`;
         el.addEventListener('pointerdown', e => { e.stopPropagation(); if (SQ) { SQ.r.emit('tap', { id }).catch(() => {}); sfx('tap'); } });
         aLayer.appendChild(el);
-        n = G.nodes[id] = { el, bub: el.querySelector('.bubble'), ring: el.querySelector('.ring'), pips: [...el.querySelectorAll('.pips i')], k: '' };
+        n = G.nodes[id] = { id, el, bub: el.querySelector('.bubble'), ring: el.querySelector('.ring'), pips: [...el.querySelectorAll('.pips i')], k: '' };
         el.style.transform = `translate(${x}px,${y}px)`;
       }
-      n.el.style.transform = `translate(${x}px,${y}px)`;
+      n.el.style.transform = `translate(${x}px,${y}px)`; n.x = x; n.y = y;
       const k = cls + '|' + bcls + '|' + html + '|' + lvl;
       if (k !== n.k) {
         n.k = k; n.el.className = 'actor client ' + cls; n.bub.className = 'bubble ' + bcls; n.bub.innerHTML = html;
+        n.html = html; n.bcls = bcls; n.bw = null; n.flip = null; n.dx = n.dy = n.sx = n.aa = null;
         n.pips.forEach((p, i) => p.classList.toggle('on', i < lvl));
       }
-      n.bub.style.opacity = op < 100 ? (op / 100).toFixed(2) : '';
+      n.bub.style.opacity = op < 100 && x >= 0 ? (op / 100).toFixed(2) : '';
       if (ring >= 0) n.ring.style.setProperty('--p', (ring / 100).toFixed(3));
     }
     for (const id in G.nodes) if (!seen.has(+id)) { G.nodes[id].el.remove(); delete G.nodes[id]; }
+    layoutBubbles(Object.values(G.nodes));
     for (const [peer, x, y, act] of S.st) {
       const s = G.staff.find(z => z.peer === peer); if (!s) continue;
       s.el.style.transform = `translate(${x}px,${y}px)`;
